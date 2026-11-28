@@ -95,6 +95,16 @@ export const tools: readonly ToolDefinition[] = [
       'Write or paste Mermaid code and explore a live preview of any diagram type, with pan, zoom and SVG or PNG export.',
     groupId: 'diagrams',
     href: '/diagrams/mermaid-viewer',
+    relatedToolIds: ['mermaid-flow-editor'],
+  },
+  {
+    id: 'mermaid-flow-editor',
+    name: 'Mermaid Flow Editor',
+    description:
+      'Draw a flowchart on a canvas with shapes and connections, then export it as Mermaid code.',
+    groupId: 'diagrams',
+    href: '/diagrams/mermaid-flow-editor',
+    relatedToolIds: ['mermaid-viewer'],
   },
   {
     id: 'connection-string',

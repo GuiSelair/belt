@@ -20,6 +20,7 @@ export type ToolId =
   | 'json-to-json-schema'
   | 'sql-aliases'
   | 'mermaid-viewer'
+  | 'mermaid-flow-editor'
   | 'connection-string'
   | 'wsdl-inspector'
   | 'jwt-decoder';
