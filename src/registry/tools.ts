@@ -89,6 +89,14 @@ export const tools: readonly ToolDefinition[] = [
     href: '/transformations/sql-aliases',
   },
   {
+    id: 'mermaid-viewer',
+    name: 'Mermaid Viewer',
+    description:
+      'Write or paste Mermaid code and explore a live preview of any diagram type, with pan, zoom and SVG or PNG export.',
+    groupId: 'diagrams',
+    href: '/diagrams/mermaid-viewer',
+  },
+  {
     id: 'connection-string',
     name: 'Connection String Builder',
     description:
