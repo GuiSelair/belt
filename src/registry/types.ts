@@ -19,8 +19,7 @@ export type ToolId =
   | 'xml-to-xsd'
   | 'json-to-json-schema'
   | 'sql-aliases'
-  | 'mermaid-viewer'
-  | 'mermaid-flow-editor'
+  | 'mermaid'
   | 'connection-string'
   | 'wsdl-inspector'
   | 'jwt-decoder';

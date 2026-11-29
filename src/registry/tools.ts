@@ -89,22 +89,12 @@ export const tools: readonly ToolDefinition[] = [
     href: '/transformations/sql-aliases',
   },
   {
-    id: 'mermaid-viewer',
-    name: 'Mermaid Viewer',
+    id: 'mermaid',
+    name: 'Mermaid',
     description:
-      'Write or paste Mermaid code and explore a live preview of any diagram type, with pan, zoom and SVG or PNG export.',
+      'Write or paste Mermaid and explore a live preview of any diagram, with pan, zoom and SVG or PNG export. Flowcharts can also be drawn on an optional canvas.',
     groupId: 'diagrams',
-    href: '/diagrams/mermaid-viewer',
-    relatedToolIds: ['mermaid-flow-editor'],
-  },
-  {
-    id: 'mermaid-flow-editor',
-    name: 'Mermaid Flow Editor',
-    description:
-      'Draw a flowchart on a canvas with shapes and connections, then export it as Mermaid code.',
-    groupId: 'diagrams',
-    href: '/diagrams/mermaid-flow-editor',
-    relatedToolIds: ['mermaid-viewer'],
+    href: '/diagrams/mermaid',
   },
   {
     id: 'connection-string',

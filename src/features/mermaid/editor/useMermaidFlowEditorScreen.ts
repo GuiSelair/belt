@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
-import type { Route } from 'next';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   addEdge,
   useEdgesState,
@@ -10,30 +9,31 @@ import {
   type Connection,
 } from '@xyflow/react';
 
-import { SHARE_CODE_PARAM, encodeShareCode } from '../lib/shareCode';
 import {
   createShapeNode,
   createStyledEdge,
   decorateEdge,
   fromFlowGraph,
   nextAvailableId,
+  routeEdge,
   toFlowGraph,
   withHandlePositions,
+  withNodeSize,
   type ShapeFlowNode,
   type ShapeNodeData,
   type StyledEdgeData,
   type StyledFlowEdge,
 } from './flowElements';
 import { estimateNodeSize, layoutFlow } from './lib/layoutFlow';
-import { parseFlowchart } from './lib/parseFlowchart';
 import { toMermaidFlowchart } from './lib/toMermaidFlowchart';
-import type { FlowDirection, FlowEdgeStyle, FlowShape } from './lib/types';
-import { FLOW_SAMPLE } from './mermaidEditorShared';
+import type {
+  FlowDirection,
+  FlowEdgeStyle,
+  FlowGraph,
+  FlowShape,
+} from './lib/types';
 
 const FIT_VIEW_OPTIONS = { padding: 0.2, duration: 300 };
-const NO_WARNINGS: string[] = [];
-const STACK_OFFSET = 24;
-
 const defaultLabels: Record<FlowShape, string> = {
   rectangle: 'Step',
   rounded: 'Step',
@@ -42,35 +42,25 @@ const defaultLabels: Record<FlowShape, string> = {
   circle: 'Event',
 };
 
-function buildInitialFlow() {
-  const result = parseFlowchart(FLOW_SAMPLE);
-  if (!result.ok) throw new Error(result.error);
-  return { ...fromFlowGraph(result.graph), direction: result.graph.direction };
-}
-
 function deselect<Element extends { selected?: boolean }>(element: Element) {
   return element.selected ? { ...element, selected: false } : element;
 }
 
-export function useMermaidFlowEditorScreen() {
-  const { fitView, screenToFlowPosition, deleteElements } = useReactFlow<
+export function useFlowCanvas(onChange: (code: string) => void) {
+  const { fitView, deleteElements } = useReactFlow<
     ShapeFlowNode,
     StyledFlowEdge
   >();
-  const [initialFlow] = useState(buildInitialFlow);
-  const [nodes, setNodes, onNodesChange] = useNodesState<ShapeFlowNode>(
-    initialFlow.nodes,
-  );
-  const [edges, setEdges, onEdgesChange] = useEdgesState<StyledFlowEdge>(
-    initialFlow.edges,
-  );
-  const [direction, setDirection] = useState<FlowDirection>(
-    initialFlow.direction,
-  );
-  const [importCode, setImportCode] = useState(FLOW_SAMPLE);
-  const [importError, setImportError] = useState<string | null>(null);
-  const [importWarnings, setImportWarnings] = useState(NO_WARNINGS);
+  const [nodes, setNodes, onNodesChange] = useNodesState<ShapeFlowNode>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<StyledFlowEdge>([]);
+  const [direction, setDirection] = useState<FlowDirection>('TD');
+  const [fitRequest, setFitRequest] = useState(0);
   const canvasRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (fitRequest === 0) return;
+    void fitView(FIT_VIEW_OPTIONS);
+  }, [fitRequest, fitView]);
 
   const exportedCode = useMemo(
     () =>
@@ -79,11 +69,24 @@ export function useMermaidFlowEditorScreen() {
         : toMermaidFlowchart(toFlowGraph(nodes, edges, direction)),
     [nodes, edges, direction],
   );
-  const viewerHref = useMemo(
-    () =>
-      `/diagrams/mermaid-viewer?${SHARE_CODE_PARAM}=${encodeShareCode(exportedCode)}` as Route,
-    [exportedCode],
-  );
+  const onChangeRef = useRef(onChange);
+  const publishedCode = useRef<string | null>(null);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    if (
+      publishedCode.current === null ||
+      publishedCode.current === exportedCode
+    ) {
+      publishedCode.current = exportedCode;
+      return;
+    }
+    publishedCode.current = exportedCode;
+    onChangeRef.current(exportedCode);
+  }, [exportedCode]);
 
   const selectedNodes = nodes.filter((node) => node.selected);
   const selectedEdges = edges.filter((edge) => edge.selected);
@@ -97,8 +100,8 @@ export function useMermaidFlowEditorScreen() {
       : null;
 
   const scheduleFitView = useCallback(() => {
-    window.requestAnimationFrame(() => void fitView(FIT_VIEW_OPTIONS));
-  }, [fitView]);
+    setFitRequest((request) => request + 1);
+  }, []);
 
   const onConnect = useCallback(
     (connection: Connection) => {
@@ -107,31 +110,22 @@ export function useMermaidFlowEditorScreen() {
           'e',
           new Set(current.map((edge) => edge.id)),
         );
-        const edge = createStyledEdge(
-          id,
-          connection.source,
-          connection.target,
-          {
+        const edge = routeEdge(
+          createStyledEdge(id, connection.source, connection.target, {
             label: '',
             style: 'solid',
-          },
+          }),
+          nodes,
+          direction,
         );
         return addEdge(edge, current);
       });
     },
-    [setEdges],
+    [nodes, direction, setEdges],
   );
 
   const handleAddNode = useCallback(
     (shape: FlowShape) => {
-      const rect = canvasRef.current?.getBoundingClientRect();
-      const center = rect
-        ? screenToFlowPosition({
-            x: rect.left + rect.width / 2,
-            y: rect.top + rect.height / 2,
-          })
-        : { x: 0, y: 0 };
-
       setNodes((current) => {
         const id = nextAvailableId(
           'n',
@@ -139,38 +133,50 @@ export function useMermaidFlowEditorScreen() {
         );
         const data: ShapeNodeData = { label: defaultLabels[shape], shape };
         const size = estimateNodeSize({ id, ...data });
-        const offset = (current.length % 5) * STACK_OFFSET;
+        const rightEdge = current.reduce(
+          (max, node) =>
+            Math.max(max, node.position.x + (node.width ?? size.width)),
+          Number.NEGATIVE_INFINITY,
+        );
+        const top = current.reduce(
+          (min, node) => Math.min(min, node.position.y),
+          0,
+        );
         const node = createShapeNode(
           id,
           data,
           {
-            x: center.x - size.width / 2 + offset,
-            y: center.y - size.height / 2 + offset,
+            x: Number.isFinite(rightEdge) ? rightEdge + 48 : 0,
+            y: top,
           },
           direction,
         );
         return [...current.map(deselect), { ...node, selected: true }];
       });
       setEdges((current) => current.map(deselect));
+      scheduleFitView();
     },
-    [direction, screenToFlowPosition, setNodes, setEdges],
+    [direction, setNodes, setEdges, scheduleFitView],
   );
 
   const relayout = useCallback(
     (nextDirection: FlowDirection) => {
-      setNodes((current) => {
-        const graph = toFlowGraph(current, edges, nextDirection);
-        const positions = layoutFlow(graph.nodes, graph.edges, nextDirection);
-        return current.map((node) =>
-          withHandlePositions(
-            { ...node, position: positions.get(node.id) ?? node.position },
-            nextDirection,
-          ),
-        );
-      });
+      const graph = toFlowGraph(nodes, edges, nextDirection);
+      const positions = layoutFlow(graph.nodes, graph.edges, nextDirection);
+      const nextNodes = nodes.map((node) =>
+        withHandlePositions(
+          withNodeSize({
+            ...node,
+            position: positions.get(node.id) ?? node.position,
+          }),
+          nextDirection,
+        ),
+      );
+      setNodes(nextNodes);
+      setEdges(edges.map((edge) => routeEdge(edge, nextNodes, nextDirection)));
       scheduleFitView();
     },
-    [edges, setNodes, scheduleFitView],
+    [nodes, edges, setNodes, setEdges, scheduleFitView],
   );
 
   const handleDirectionChange = useCallback(
@@ -204,7 +210,7 @@ export function useMermaidFlowEditorScreen() {
       setNodes((current) =>
         current.map((node) =>
           node.id === selectedNode.id
-            ? { ...node, data: { ...node.data, ...update } }
+            ? withNodeSize({ ...node, data: { ...node.data, ...update } })
             : node,
         ),
       );
@@ -243,28 +249,16 @@ export function useMermaidFlowEditorScreen() {
     [updateSelectedEdge],
   );
 
-  const handleImport = useCallback(() => {
-    const result = parseFlowchart(importCode);
-    if (!result.ok) {
-      setImportError(result.error);
-      setImportWarnings(NO_WARNINGS);
-      return;
-    }
-
-    const flow = fromFlowGraph(result.graph);
-    setNodes(flow.nodes);
-    setEdges(flow.edges);
-    setDirection(result.graph.direction);
-    setImportError(null);
-    setImportWarnings(result.warnings);
-    scheduleFitView();
-  }, [importCode, setNodes, setEdges, scheduleFitView]);
-
-  const handleClearImport = useCallback(() => {
-    setImportCode('');
-    setImportError(null);
-    setImportWarnings(NO_WARNINGS);
-  }, []);
+  const loadGraph = useCallback(
+    (graph: FlowGraph) => {
+      const flow = fromFlowGraph(graph);
+      setNodes(flow.nodes);
+      setEdges(flow.edges);
+      setDirection(graph.direction);
+      scheduleFitView();
+    },
+    [setNodes, setEdges, scheduleFitView],
+  );
 
   return {
     canvasRef,
@@ -278,13 +272,7 @@ export function useMermaidFlowEditorScreen() {
     selectedEdge: selectedEdge?.data ?? null,
     hasSelection: selectedNodes.length > 0 || selectedEdges.length > 0,
     hasElements: nodes.length > 0,
-    importCode,
-    setImportCode,
-    canImport: importCode.trim() !== '',
-    importError,
-    importWarnings,
-    exportedCode,
-    viewerHref,
+    loadGraph,
     handleAddNode,
     handleDirectionChange,
     handleAutoLayout,
@@ -294,7 +282,5 @@ export function useMermaidFlowEditorScreen() {
     handleNodeShapeChange,
     handleEdgeLabelChange,
     handleEdgeStyleChange,
-    handleImport,
-    handleClearImport,
   };
 }
