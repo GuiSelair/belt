@@ -19,6 +19,7 @@ export type ToolId =
   | 'xml-to-xsd'
   | 'json-to-json-schema'
   | 'sql-aliases'
+  | 'base64'
   | 'mermaid'
   | 'connection-string'
   | 'wsdl-inspector'

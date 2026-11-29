@@ -4,7 +4,8 @@
 
 O canivete suíço do desenvolvedor: uma caixa de ferramentas 100% client-side
 que roda inteiramente no navegador. Nada do que você cola é armazenado ou
-enviado para qualquer lugar.
+enviado para qualquer lugar. A medição de uso, quando ligada no build,
+registra apenas a página e o tipo de ação.
 
 ## Ferramentas
 
@@ -20,13 +21,15 @@ enviado para qualquer lugar.
 | Transformations | XML to XSD                | `/transformations/xml-to-xsd`          |
 | Transformations | JSON to JSON Schema       | `/transformations/json-to-json-schema` |
 | Transformations | SQL Aliases               | `/transformations/sql-aliases`         |
+| Transformations | Base64                    | `/transformations/base64`              |
 | Diagrams        | Mermaid                   | `/diagrams/mermaid`                    |
 | Helpers         | Connection String Builder | `/helpers/connection-string`           |
 | Helpers         | WSDL Inspector            | `/helpers/wsdl-inspector`              |
 | Helpers         | JWT Decoder               | `/helpers/jwt-decoder`                 |
 
-O header também tem links para [transform.tools](https://transform.tools) e
-[webhook.cool](https://webhook.cool). Cada ferramenta faz uma única coisa e
+O header também tem links para [transform.tools](https://transform.tools),
+[webhook.cool](https://webhook.cool) e
+[4devs.com.br](https://www.4devs.com.br/). Cada ferramenta faz uma única coisa e
 aponta para as ferramentas relacionadas (por exemplo, JSON Validation aponta
 para JSON Beautify).
 

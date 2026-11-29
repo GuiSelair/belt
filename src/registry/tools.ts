@@ -89,6 +89,14 @@ export const tools: readonly ToolDefinition[] = [
     href: '/transformations/sql-aliases',
   },
   {
+    id: 'base64',
+    name: 'Base64',
+    description: 'Encode text to Base64 or decode Base64 back to UTF-8 text.',
+    groupId: 'transformations',
+    href: '/transformations/base64',
+    relatedToolIds: ['jwt-decoder'],
+  },
+  {
     id: 'mermaid',
     name: 'Mermaid',
     description:
@@ -120,6 +128,7 @@ export const tools: readonly ToolDefinition[] = [
       'Read the header and claims of a JWT, with readable dates and expiry status.',
     groupId: 'helpers',
     href: '/helpers/jwt-decoder',
+    relatedToolIds: ['base64'],
   },
 ];
 
@@ -127,6 +136,10 @@ export function getTool(id: ToolId): ToolDefinition {
   const tool = tools.find((candidate) => candidate.id === id);
   if (!tool) throw new Error(`Unknown tool: ${id}`);
   return tool;
+}
+
+export function getToolByHref(href: string): ToolDefinition | undefined {
+  return tools.find((tool) => tool.href === href);
 }
 
 export function getToolsByGroup(groupId: ToolGroupId): ToolDefinition[] {

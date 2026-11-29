@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { externalLinks } from './externalLinks';
-import { getRelatedTools, getTool, tools } from './tools';
+import { getRelatedTools, getTool, getToolByHref, tools } from './tools';
 
 describe('tool registry', () => {
   it('has unique ids and routes', () => {
@@ -23,6 +23,11 @@ describe('tool registry', () => {
     expect(getTool('xml-to-xsd').href).toBe('/transformations/xml-to-xsd');
   });
 
+  it('resolves a tool from its route', () => {
+    expect(getToolByHref('/helpers/jwt-decoder')?.id).toBe('jwt-decoder');
+    expect(getToolByHref('/missing')).toBeUndefined();
+  });
+
   it('relates tools only to other registered tools', () => {
     for (const tool of tools) {
       const related = getRelatedTools(tool.id);
@@ -42,10 +47,19 @@ describe('tool registry', () => {
     expect(relatedIds('xml-beautify')).toContain('xml-validation');
   });
 
+  it('relates base64 and the jwt decoder', () => {
+    const relatedIds = (id: Parameters<typeof getRelatedTools>[0]) =>
+      getRelatedTools(id).map((tool) => tool.id);
+
+    expect(relatedIds('base64')).toContain('jwt-decoder');
+    expect(relatedIds('jwt-decoder')).toContain('base64');
+  });
+
   it('lists the curated external links', () => {
     expect(externalLinks.map((link) => link.href)).toEqual([
       'https://transform.tools',
       'https://webhook.cool/',
+      'https://www.4devs.com.br/',
     ]);
   });
 });
