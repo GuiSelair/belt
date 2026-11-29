@@ -21,6 +21,8 @@ import { TextField } from '@/components/form/TextField';
 import type { FlowEdgeStyle, FlowShape } from './lib/types';
 import { edgeStyleOptions, shapeOptions } from './mermaidEditorShared';
 
+const PANEL_STYLE = { margin: 24 };
+
 const shapeIcons: Record<FlowShape, ComponentType<LucideProps>> = {
   rectangle: Square,
   rounded: RectangleHorizontal,
@@ -146,7 +148,7 @@ export function CanvasPanel({
   const hasEditable = selectedNode !== null || selectedEdge !== null;
 
   return (
-    <Panel position="top-right">
+    <Panel position="top-right" style={PANEL_STYLE}>
       <Stack
         role="group"
         aria-label="Canvas tools"
