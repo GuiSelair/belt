@@ -44,6 +44,26 @@ describe('flowElements', () => {
     expect(edge.style).toMatchObject({ strokeWidth: 3.5 });
   });
 
+  it('offsets the edge that runs against the flow', () => {
+    const { edges } = fromFlowGraph({
+      direction: 'TD',
+      nodes: [
+        { id: 'a', label: 'A', shape: 'rectangle' },
+        { id: 'b', label: 'B', shape: 'diamond' },
+      ],
+      edges: [
+        { id: 'down', source: 'a', target: 'b', label: '', style: 'solid' },
+        { id: 'up', source: 'b', target: 'a', label: 'No', style: 'dotted' },
+      ],
+    });
+
+    expect(edges.find((edge) => edge.id === 'down')?.type).toBeUndefined();
+    expect(edges.find((edge) => edge.id === 'up')).toMatchObject({
+      type: 'smoothstep',
+      pathOptions: { offset: 48 },
+    });
+  });
+
   it('finds the next id that is not taken', () => {
     expect(nextAvailableId('n', new Set(['n1', 'n3']))).toBe('n4');
     expect(nextAvailableId('n', new Set(['a', 'b']))).toBe('n3');

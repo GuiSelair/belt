@@ -14,9 +14,9 @@ describe('toMermaidError', () => {
     );
 
     expect(toMermaidError(code, error)).toEqual({
-      message: "Parse error on line 3: Expecting 'AMP', 'ALPHA', got 'EOF'",
+      message: "Parse error: Expecting 'AMP', 'ALPHA', got 'EOF'",
       position: {
-        message: "Parse error on line 3: Expecting 'AMP', 'ALPHA', got 'EOF'",
+        message: "Parse error: Expecting 'AMP', 'ALPHA', got 'EOF'",
         line: 3,
         column: 7,
         offset: 29,
@@ -27,6 +27,7 @@ describe('toMermaidError', () => {
   it('falls back to the line written in the message', () => {
     const result = toMermaidError(code, new Error('Lexical error on line 2.'));
 
+    expect(result.message).toBe('Lexical error');
     expect(result.position).toMatchObject({ line: 2, column: 1 });
     expect(result.position?.offset).toBe(code.indexOf('  A'));
   });

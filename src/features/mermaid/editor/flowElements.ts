@@ -1,6 +1,6 @@
 import { MarkerType, Position, type Edge, type Node } from '@xyflow/react';
 
-import { layoutFlow } from './lib/layoutFlow';
+import { estimateNodeSize, layoutFlow } from './lib/layoutFlow';
 import type {
   FlowDirection,
   FlowEdgeStyle,
@@ -19,7 +19,11 @@ export interface StyledEdgeData extends Record<string, unknown> {
 }
 
 export type ShapeFlowNode = Node<ShapeNodeData, 'shape'>;
-export type StyledFlowEdge = Edge<StyledEdgeData>;
+export type StyledFlowEdge = Edge<StyledEdgeData> & {
+  pathOptions?: { offset?: number; borderRadius?: number };
+};
+
+const BACK_EDGE_OFFSET = 48;
 
 const EDGE_COLOR = '#A9B8F0';
 
@@ -75,13 +79,60 @@ export function decorateEdge(edge: StyledFlowEdge): StyledFlowEdge {
   };
 }
 
+export function withNodeSize(node: ShapeFlowNode): ShapeFlowNode {
+  const { width, height } = estimateNodeSize({ id: node.id, ...node.data });
+  return {
+    ...node,
+    width,
+    height,
+    initialWidth: width,
+    initialHeight: height,
+    style: { ...node.style, width, height },
+  };
+}
+
 export function createShapeNode(
   id: string,
   data: ShapeNodeData,
   position: { x: number; y: number },
   direction: FlowDirection,
 ): ShapeFlowNode {
-  return withHandlePositions({ id, type: 'shape', position, data }, direction);
+  return withNodeSize(
+    withHandlePositions({ id, type: 'shape', position, data }, direction),
+  );
+}
+
+function pointsBackward(
+  source: { x: number; y: number },
+  target: { x: number; y: number },
+  direction: FlowDirection,
+) {
+  if (direction === 'TD') return source.y > target.y;
+  if (direction === 'BT') return source.y < target.y;
+  if (direction === 'LR') return source.x > target.x;
+  return source.x < target.x;
+}
+
+/** Draws edges that run against the flow beside the forward edges. */
+export function routeEdge(
+  edge: StyledFlowEdge,
+  nodes: readonly ShapeFlowNode[],
+  direction: FlowDirection,
+): StyledFlowEdge {
+  const routed = decorateEdge(edge);
+  const source = nodes.find((node) => node.id === edge.source);
+  const target = nodes.find((node) => node.id === edge.target);
+  const isBack =
+    source !== undefined &&
+    target !== undefined &&
+    pointsBackward(source.position, target.position, direction);
+
+  if (!isBack) return { ...routed, type: undefined, pathOptions: undefined };
+  return {
+    ...routed,
+    type: 'smoothstep',
+    pathOptions: { offset: BACK_EDGE_OFFSET, borderRadius: 12 },
+  };
 }
 
 export function createStyledEdge(
@@ -127,7 +178,11 @@ export function fromFlowGraph(graph: FlowGraph) {
     ),
   );
   const edges = graph.edges.map(({ id, source, target, label, style }) =>
-    createStyledEdge(id, source, target, { label, style }),
+    routeEdge(
+      createStyledEdge(id, source, target, { label, style }),
+      nodes,
+      graph.direction,
+    ),
   );
 
   return { nodes, edges };

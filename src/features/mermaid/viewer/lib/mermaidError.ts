@@ -24,7 +24,10 @@ function readMessage(error: unknown): string {
   return 'Unknown Mermaid error';
 }
 
-/** Drops the code excerpt and the `----^` pointer that jison adds. */
+/**
+ * Drops the code excerpt, the `----^` pointer and the line jison writes in
+ * the message, which can disagree with the location it reports.
+ */
 function cleanMessage(message: string): string {
   const lines = message.split('\n').map((line) => line.trim());
   const pointerIndex = lines.findIndex((line) => POINTER_LINE.test(line));
@@ -32,7 +35,11 @@ function cleanMessage(message: string): string {
     pointerIndex > 0
       ? [...lines.slice(0, pointerIndex - 1), ...lines.slice(pointerIndex + 1)]
       : lines;
-  return kept.filter(Boolean).join(' ');
+  return kept
+    .filter(Boolean)
+    .join(' ')
+    .replace(/^(Parse|Lexical) error on line \d+[:.]?/, '$1 error:')
+    .replace(/:$/, '');
 }
 
 function readLocation(error: unknown, message: string) {

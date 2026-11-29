@@ -10,7 +10,8 @@ const mermaidConfig: MermaidConfig = {
   securityLevel: 'strict',
   theme: 'base',
   darkMode: true,
-  fontFamily: 'var(--font-geist-sans), system-ui, sans-serif',
+  htmlLabels: false,
+  flowchart: { wrappingWidth: 240, padding: 16 },
   themeVariables: {
     background: '#172255',
     primaryColor: '#263570',

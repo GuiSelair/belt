@@ -114,10 +114,12 @@ export const MermaidPreview = memo(function MermaidPreview({
       _active={{ cursor: 'grabbing' }}
     >
       <TransformWrapper
+        key={svg}
         minScale={0.1}
         maxScale={8}
         fitOnInit
         limitToBounds={false}
+        wheel={{ step: 0.05 }}
         doubleClick={{ disabled: true }}
       >
         <PreviewControls />
