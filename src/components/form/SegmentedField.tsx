@@ -9,6 +9,7 @@ interface SegmentedFieldProps<Value extends string> {
   value: Value;
   options: readonly SelectOption<Value>[];
   onChange(value: NoInfer<Value>): void;
+  width?: string;
 }
 
 export function SegmentedField<Value extends string>({
@@ -16,6 +17,7 @@ export function SegmentedField<Value extends string>({
   value,
   options,
   onChange,
+  width,
 }: SegmentedFieldProps<Value>) {
   function handleValueChange(details: SegmentGroup.ValueChangeDetails) {
     if (details.value) onChange(details.value as Value);
@@ -27,6 +29,7 @@ export function SegmentedField<Value extends string>({
       value={value}
       onValueChange={handleValueChange}
       size="sm"
+      width={width}
     >
       <SegmentGroup.Indicator bg="accent.solid" />
       {options.map((option) => (

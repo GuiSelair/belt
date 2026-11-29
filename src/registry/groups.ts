@@ -5,5 +5,6 @@ export const toolGroups: readonly ToolGroup[] = [
   { id: 'minify', label: 'Minify' },
   { id: 'validation', label: 'Validation' },
   { id: 'transformations', label: 'Transformations' },
+  { id: 'diagrams', label: 'Diagrams' },
   { id: 'helpers', label: 'Helpers' },
 ];

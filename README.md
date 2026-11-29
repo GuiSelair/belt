@@ -22,6 +22,7 @@ registra apenas a página e o tipo de ação.
 | Transformations | JSON to JSON Schema       | `/transformations/json-to-json-schema` |
 | Transformations | SQL Aliases               | `/transformations/sql-aliases`         |
 | Transformations | Base64                    | `/transformations/base64`              |
+| Diagrams        | Mermaid                   | `/diagrams/mermaid`                    |
 | Helpers         | Connection String Builder | `/helpers/connection-string`           |
 | Helpers         | WSDL Inspector            | `/helpers/wsdl-inspector`              |
 | Helpers         | JWT Decoder               | `/helpers/jwt-decoder`                 |

@@ -97,6 +97,14 @@ export const tools: readonly ToolDefinition[] = [
     relatedToolIds: ['jwt-decoder'],
   },
   {
+    id: 'mermaid',
+    name: 'Mermaid',
+    description:
+      'Write or paste Mermaid and explore a live preview of any diagram, with pan, zoom and SVG or PNG export. Flowcharts can also be drawn on an optional canvas.',
+    groupId: 'diagrams',
+    href: '/diagrams/mermaid',
+  },
+  {
     id: 'connection-string',
     name: 'Connection String Builder',
     description:

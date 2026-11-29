@@ -1,7 +1,12 @@
 import type { Route } from 'next';
 
 export type ToolGroupId =
-  'beautify' | 'minify' | 'validation' | 'transformations' | 'helpers';
+  | 'beautify'
+  | 'minify'
+  | 'validation'
+  | 'transformations'
+  | 'diagrams'
+  | 'helpers';
 
 export type ToolId =
   | 'json-beautify'
@@ -15,6 +20,7 @@ export type ToolId =
   | 'json-to-json-schema'
   | 'sql-aliases'
   | 'base64'
+  | 'mermaid'
   | 'connection-string'
   | 'wsdl-inspector'
   | 'jwt-decoder';
