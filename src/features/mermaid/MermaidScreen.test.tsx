@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -166,6 +166,34 @@ describe('MermaidScreen', () => {
     await user.click(screen.getByRole('radio', { name: 'Code' }));
 
     expect(codeEditor()).toHaveTextContent('Decision?');
+  });
+
+  it('adds and renames shapes from the panel inside the canvas', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<MermaidScreen />);
+    await screen.findByRole('img', { name: 'Diagram preview' });
+
+    await user.click(screen.getByRole('radio', { name: 'Canvas' }));
+    const canvasTools = await screen.findByRole('group', {
+      name: 'Canvas tools',
+    });
+    const layoutTools = screen.getByRole('group', { name: 'Layout tools' });
+    expect(
+      within(layoutTools).queryByRole('button', { name: 'Rectangle' }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      within(canvasTools).getByRole('button', { name: 'Rectangle' }),
+    );
+    const nodeLabel = within(canvasTools).getByRole('textbox', {
+      name: 'Node label',
+    });
+    expect(nodeLabel).toHaveValue('Step');
+
+    await user.type(nodeLabel, ' review');
+    await user.click(screen.getByRole('radio', { name: 'Code' }));
+
+    expect(codeEditor()).toHaveTextContent('Step review');
   });
 
   it('leaves other diagram types in the code editor', async () => {

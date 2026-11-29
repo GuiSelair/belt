@@ -34,7 +34,8 @@ import { SyntaxErrorAlert } from '@/components/tool/SyntaxErrorAlert';
 import { ToolPanels } from '@/components/tool/ToolPanels';
 
 import { ExpandableSurface } from './ExpandableSurface';
-import { EditorToolbar } from './editor/EditorToolbar';
+import { CanvasPanel } from './editor/CanvasPanel';
+import { LayoutToolbar } from './editor/LayoutToolbar';
 import { ShapeNode } from './editor/nodes/ShapeNode';
 import { parseFlowchart } from './editor/lib/parseFlowchart';
 import { FLOW_SAMPLE } from './editor/mermaidEditorShared';
@@ -313,21 +314,11 @@ function MermaidWorkspace() {
         </StatusMessage>
       ) : (
         <Stack gap="4">
-          <EditorToolbar
+          <LayoutToolbar
             direction={direction}
-            selectedNode={selectedNode}
-            selectedEdge={selectedEdge}
-            hasSelection={hasSelection}
             hasElements={hasElements}
-            onAddNode={handleAddNode}
             onDirectionChange={handleDirectionChange}
             onAutoLayout={handleAutoLayout}
-            onDeleteSelection={handleDeleteSelection}
-            onClearCanvas={handleClearCanvas}
-            onNodeLabelChange={handleNodeLabelChange}
-            onNodeShapeChange={handleNodeShapeChange}
-            onEdgeLabelChange={handleEdgeLabelChange}
-            onEdgeStyleChange={handleEdgeStyleChange}
           />
           <Stack as="section" aria-label="Flow canvas" gap="2">
             <ExpandableSurface
@@ -353,6 +344,19 @@ function MermaidWorkspace() {
                 >
                   <Background variant={BackgroundVariant.Dots} gap={20} />
                   <Controls />
+                  <CanvasPanel
+                    selectedNode={selectedNode}
+                    selectedEdge={selectedEdge}
+                    hasSelection={hasSelection}
+                    hasElements={hasElements}
+                    onAddNode={handleAddNode}
+                    onDeleteSelection={handleDeleteSelection}
+                    onClearCanvas={handleClearCanvas}
+                    onNodeLabelChange={handleNodeLabelChange}
+                    onNodeShapeChange={handleNodeShapeChange}
+                    onEdgeLabelChange={handleEdgeLabelChange}
+                    onEdgeStyleChange={handleEdgeStyleChange}
+                  />
                 </ReactFlow>
               </Box>
             </ExpandableSurface>
