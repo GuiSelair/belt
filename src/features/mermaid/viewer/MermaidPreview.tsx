@@ -12,9 +12,9 @@ import {
 
 interface MermaidPreviewProps {
   svg: string;
+  /** Changes when the frame is resized, so the diagram fits the new area. */
+  fitToken?: string;
 }
-
-const PREVIEW_HEIGHT = { base: '24rem', lg: '36rem' };
 
 function PreviewControls() {
   const { zoomIn, zoomOut, fitToView, resetTransform } = useControls();
@@ -86,16 +86,11 @@ function PreviewControls() {
 /** The SVG comes from Mermaid with `securityLevel: 'strict'`, which sanitizes labels. */
 export const MermaidPreview = memo(function MermaidPreview({
   svg,
+  fitToken = 'inline',
 }: MermaidPreviewProps) {
   if (!svg) {
     return (
-      <Center
-        h={PREVIEW_HEIGHT}
-        borderWidth="1px"
-        borderStyle="dashed"
-        borderColor="border"
-        rounded="lg"
-      >
+      <Center h="100%">
         <Text color="fg.muted">The diagram preview appears here.</Text>
       </Center>
     );
@@ -104,17 +99,13 @@ export const MermaidPreview = memo(function MermaidPreview({
   return (
     <Box
       position="relative"
-      h={PREVIEW_HEIGHT}
-      borderWidth="1px"
-      borderColor="border"
-      rounded="lg"
-      overflow="hidden"
+      h="100%"
       bg="bg.subtle"
       cursor="grab"
       _active={{ cursor: 'grabbing' }}
     >
       <TransformWrapper
-        key={svg}
+        key={`${fitToken}:${svg}`}
         minScale={0.1}
         maxScale={8}
         fitOnInit

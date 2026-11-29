@@ -4,4 +4,4 @@ export const MERMAID_SAMPLE = `flowchart TD
   parse -->|No| error[Error with line and column]
   error --> start
   preview --> explore[Pan and zoom]
-  explore --> export[(Download SVG or PNG)]`;
+  explore --> export([Download SVG or PNG])`;

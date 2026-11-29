@@ -1,12 +1,23 @@
 'use client';
 
-import { memo, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import {
+  memo,
+  useEffect,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react';
 
 import { Box, chakra } from '@chakra-ui/react';
-import { Handle, Position, useReactFlow, type NodeProps } from '@xyflow/react';
+import {
+  Handle,
+  Position,
+  useReactFlow,
+  useUpdateNodeInternals,
+  type NodeProps,
+} from '@xyflow/react';
 
-import type { ShapeFlowNode, ShapeNodeData } from '../flowElements';
-import { estimateNodeSize } from '../lib/layoutFlow';
+import { withNodeSize, type ShapeFlowNode } from '../flowElements';
 import type { FlowShape } from '../lib/types';
 
 const NODE_BG = '#263570';
@@ -104,10 +115,14 @@ export const ShapeNode = memo(function ShapeNode({
   sourcePosition = Position.Bottom,
   targetPosition = Position.Top,
 }: NodeProps<ShapeFlowNode>) {
-  const { updateNodeData } = useReactFlow<ShapeFlowNode>();
+  const { setNodes } = useReactFlow<ShapeFlowNode>();
+  const updateNodeInternals = useUpdateNodeInternals();
   const [isEditing, setIsEditing] = useState(false);
-  const { width, height } = estimateNodeSize({ id, ...data });
   const isDiamond = data.shape === 'diamond';
+
+  useEffect(() => {
+    updateNodeInternals(id);
+  }, [id, data.label, data.shape, updateNodeInternals]);
 
   function handleDoubleClick() {
     setIsEditing(true);
@@ -115,8 +130,14 @@ export const ShapeNode = memo(function ShapeNode({
 
   function handleCommit(label: string) {
     setIsEditing(false);
-    if (label !== data.label)
-      updateNodeData(id, { label } satisfies Partial<ShapeNodeData>);
+    if (label === data.label) return;
+    setNodes((current) =>
+      current.map((node) =>
+        node.id === id
+          ? withNodeSize({ ...node, data: { ...node.data, label } })
+          : node,
+      ),
+    );
   }
 
   function handleCancel() {
@@ -129,8 +150,8 @@ export const ShapeNode = memo(function ShapeNode({
       display="flex"
       alignItems="center"
       justifyContent="center"
-      w={`${width}px`}
-      h={`${height}px`}
+      w="100%"
+      h="100%"
       px={isDiamond ? '6' : '3'}
       bg={isDiamond ? 'transparent' : NODE_BG}
       borderWidth={isDiamond ? '0' : '2px'}

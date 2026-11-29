@@ -39,6 +39,10 @@ beforeAll(() => {
     ResizeObserverStub as unknown as typeof ResizeObserver;
   globalThis.DOMMatrixReadOnly ??=
     DOMMatrixReadOnlyStub as unknown as typeof DOMMatrixReadOnly;
+  Object.defineProperty(SVGElement.prototype, 'getBBox', {
+    configurable: true,
+    value: () => ({ x: 0, y: 0, width: 20, height: 10 }),
+  });
   Object.defineProperties(HTMLElement.prototype, {
     offsetHeight: { configurable: true, get: () => 100 },
     offsetWidth: { configurable: true, get: () => 100 },
@@ -69,6 +73,9 @@ describe('MermaidScreen', () => {
     const preview = await screen.findByRole('img', { name: 'Diagram preview' });
     expect(preview).toHaveTextContent('flowchart TD');
     expect(screen.getByRole('button', { name: 'SVG' })).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: 'Expand preview' }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('region', { name: 'Flow canvas' }),
     ).not.toBeInTheDocument();
@@ -147,6 +154,14 @@ describe('MermaidScreen', () => {
     await user.click(screen.getByRole('radio', { name: 'Canvas' }));
 
     expect(await screen.findByText('Valid syntax?')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('img', { name: 'Diagram preview' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Opened with changes')).not.toBeInTheDocument();
+    expect(document.querySelector('.react-flow__minimap')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Expand canvas' }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Decision' }));
     await user.click(screen.getByRole('radio', { name: 'Code' }));
 

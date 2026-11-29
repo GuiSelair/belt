@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import '@xyflow/react/dist/style.css';
 
@@ -17,9 +17,9 @@ import {
   Background,
   BackgroundVariant,
   Controls,
-  MiniMap,
   ReactFlow,
   ReactFlowProvider,
+  useReactFlow,
   type NodeTypes,
 } from '@xyflow/react';
 import { Download, Eraser } from 'lucide-react';
@@ -33,6 +33,7 @@ import { StatusMessage } from '@/components/tool/StatusMessage';
 import { SyntaxErrorAlert } from '@/components/tool/SyntaxErrorAlert';
 import { ToolPanels } from '@/components/tool/ToolPanels';
 
+import { ExpandableSurface } from './ExpandableSurface';
 import { EditorToolbar } from './editor/EditorToolbar';
 import { ShapeNode } from './editor/nodes/ShapeNode';
 import { parseFlowchart } from './editor/lib/parseFlowchart';
@@ -56,9 +57,6 @@ const NO_WARNINGS: string[] = [];
 const canvasTheme = {
   '--xy-background-color': 'var(--chakra-colors-bg-subtle)',
   '--xy-background-pattern-color': 'var(--chakra-colors-navy-700)',
-  '--xy-minimap-background-color': 'var(--chakra-colors-bg)',
-  '--xy-minimap-mask-background-color': 'rgba(23, 34, 85, 0.7)',
-  '--xy-minimap-node-background-color': 'var(--chakra-colors-navy-500)',
   '--xy-controls-button-background-color': 'var(--chakra-colors-navy-900)',
   '--xy-controls-button-background-color-hover':
     'var(--chakra-colors-navy-700)',
@@ -92,6 +90,8 @@ function MermaidWorkspace() {
   const [mode, setMode] = useState<EditorMode>('code');
   const [canvasError, setCanvasError] = useState<string | null>(null);
   const [canvasWarnings, setCanvasWarnings] = useState(NO_WARNINGS);
+  const [expanded, setExpanded] = useState(false);
+  const { fitView } = useReactFlow();
 
   const handleCanvasCode = useCallback(
     (code: string) => {
@@ -126,6 +126,7 @@ function MermaidWorkspace() {
 
   const handleModeChange = useCallback(
     (next: EditorMode) => {
+      setExpanded(false);
       if (next === 'code') {
         setMode('code');
         return;
@@ -160,7 +161,20 @@ function MermaidWorkspace() {
     loadGraph(result.graph);
   }, [loadGraph]);
 
+  const handleToggleExpanded = useCallback(() => {
+    setExpanded((current) => !current);
+  }, []);
+
+  useEffect(() => {
+    if (!expanded || mode !== 'canvas') return;
+    const frame = window.requestAnimationFrame(() => {
+      void fitView(FIT_VIEW_OPTIONS);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [expanded, mode, fitView]);
+
   const handleClear = useCallback(() => {
+    setExpanded(false);
     clearCode();
     handleClearCanvas();
     canvasCode.current = '';
@@ -203,150 +217,152 @@ function MermaidWorkspace() {
         </StatusMessage>
       )}
 
-      <ToolPanels>
-        <Stack gap="4" minW="0">
-          <SegmentedField
-            label="Editor"
-            value={mode}
-            options={editorModes}
-            onChange={handleModeChange}
-          />
+      <SegmentedField
+        label="Editor"
+        value={mode}
+        options={editorModes}
+        width="fit-content"
+        onChange={handleModeChange}
+      />
 
-          {mode === 'code' ? (
-            <EditorPanel
-              title="Mermaid code"
-              actions={
-                <>
-                  <Button size="sm" variant="ghost" onClick={handleClear}>
-                    <Eraser aria-hidden="true" />
-                    Clear
-                  </Button>
-                  <CopyButton value={input} />
-                </>
-              }
+      {mode === 'code' ? (
+        <ToolPanels>
+          <EditorPanel
+            title="Mermaid code"
+            actions={
+              <>
+                <Button size="sm" variant="ghost" onClick={handleClear}>
+                  <Eraser aria-hidden="true" />
+                  Clear
+                </Button>
+                <CopyButton value={input} />
+              </>
+            }
+          >
+            <CodeEditor
+              ref={inputEditorRef}
+              label="Mermaid code"
+              language="text"
+              value={input}
+              onChange={setInput}
+              diagnostics={diagnostics}
+              placeholder="Paste or write a Mermaid diagram here…"
+            />
+          </EditorPanel>
+          <EditorPanel
+            title="Preview"
+            isStale={isStale}
+            actions={
+              <>
+                <HStack gap="2" aria-live="polite">
+                  {isRendering && (
+                    <>
+                      <Spinner size="xs" color="fg.muted" />
+                      <Text fontSize="sm" color="fg.muted">
+                        Rendering…
+                      </Text>
+                    </>
+                  )}
+                </HStack>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleDownloadSvg}
+                  disabled={!hasSvg}
+                >
+                  <Download aria-hidden="true" />
+                  SVG
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleDownloadPng}
+                  disabled={!hasSvg}
+                >
+                  <Download aria-hidden="true" />
+                  PNG
+                </Button>
+              </>
+            }
+          >
+            <ExpandableSurface
+              label="preview"
+              expanded={expanded}
+              onToggle={handleToggleExpanded}
+              height={{ base: '24rem', lg: '36rem' }}
             >
-              <CodeEditor
-                ref={inputEditorRef}
-                label="Mermaid code"
-                language="text"
-                value={input}
-                onChange={setInput}
-                diagnostics={diagnostics}
-                placeholder="Paste or write a Mermaid diagram here…"
+              <MermaidPreview
+                svg={svg}
+                fitToken={expanded ? 'expanded' : 'inline'}
               />
-            </EditorPanel>
-          ) : (
-            <Stack gap="4">
-              {canvasError ? (
-                <StatusMessage tone="info" title="Canvas edits flowcharts">
-                  <Stack gap="3" align="flex-start">
-                    <Text>{canvasError}</Text>
-                    <Button
-                      size="sm"
-                      colorPalette="accent"
-                      onClick={handleStartFlowchart}
-                    >
-                      Start a flowchart
-                    </Button>
-                  </Stack>
-                </StatusMessage>
-              ) : (
-                <>
-                  <EditorToolbar
-                    direction={direction}
-                    selectedNode={selectedNode}
-                    selectedEdge={selectedEdge}
-                    hasSelection={hasSelection}
-                    hasElements={hasElements}
-                    onAddNode={handleAddNode}
-                    onDirectionChange={handleDirectionChange}
-                    onAutoLayout={handleAutoLayout}
-                    onDeleteSelection={handleDeleteSelection}
-                    onClearCanvas={handleClearCanvas}
-                    onNodeLabelChange={handleNodeLabelChange}
-                    onNodeShapeChange={handleNodeShapeChange}
-                    onEdgeLabelChange={handleEdgeLabelChange}
-                    onEdgeStyleChange={handleEdgeStyleChange}
-                  />
-                  <Stack as="section" aria-label="Flow canvas" gap="2">
-                    <Box
-                      ref={canvasRef}
-                      h={{ base: '24rem', lg: '32rem' }}
-                      borderWidth="1px"
-                      borderColor="border"
-                      rounded="lg"
-                      overflow="hidden"
-                      css={canvasTheme}
-                    >
-                      <ReactFlow
-                        nodes={nodes}
-                        edges={edges}
-                        nodeTypes={nodeTypes}
-                        onNodesChange={onNodesChange}
-                        onEdgesChange={onEdgesChange}
-                        onConnect={onConnect}
-                        deleteKeyCode={DELETE_KEYS}
-                        forceColorMode="dark"
-                        fitView
-                        fitViewOptions={FIT_VIEW_OPTIONS}
-                        minZoom={0.2}
-                      >
-                        <Background variant={BackgroundVariant.Dots} gap={20} />
-                        <Controls />
-                        <MiniMap pannable zoomable />
-                      </ReactFlow>
-                    </Box>
-                    <Text fontSize="sm" color="fg.muted">
-                      Drag from a handle to connect shapes, double-click a shape
-                      to rename it, and press Delete or Backspace to remove the
-                      selection.
-                    </Text>
-                  </Stack>
-                </>
-              )}
-            </Stack>
-          )}
+            </ExpandableSurface>
+          </EditorPanel>
+        </ToolPanels>
+      ) : canvasError ? (
+        <StatusMessage tone="info" title="Canvas edits flowcharts">
+          <Stack gap="3" align="flex-start">
+            <Text>{canvasError}</Text>
+            <Button
+              size="sm"
+              colorPalette="accent"
+              onClick={handleStartFlowchart}
+            >
+              Start a flowchart
+            </Button>
+          </Stack>
+        </StatusMessage>
+      ) : (
+        <Stack gap="4">
+          <EditorToolbar
+            direction={direction}
+            selectedNode={selectedNode}
+            selectedEdge={selectedEdge}
+            hasSelection={hasSelection}
+            hasElements={hasElements}
+            onAddNode={handleAddNode}
+            onDirectionChange={handleDirectionChange}
+            onAutoLayout={handleAutoLayout}
+            onDeleteSelection={handleDeleteSelection}
+            onClearCanvas={handleClearCanvas}
+            onNodeLabelChange={handleNodeLabelChange}
+            onNodeShapeChange={handleNodeShapeChange}
+            onEdgeLabelChange={handleEdgeLabelChange}
+            onEdgeStyleChange={handleEdgeStyleChange}
+          />
+          <Stack as="section" aria-label="Flow canvas" gap="2">
+            <ExpandableSurface
+              label="canvas"
+              expanded={expanded}
+              onToggle={handleToggleExpanded}
+              height={{ base: '28rem', lg: '36rem' }}
+            >
+              <Box ref={canvasRef} h="100%" css={canvasTheme}>
+                <ReactFlow
+                  nodes={nodes}
+                  edges={edges}
+                  nodeTypes={nodeTypes}
+                  onNodesChange={onNodesChange}
+                  onEdgesChange={onEdgesChange}
+                  onConnect={onConnect}
+                  deleteKeyCode={DELETE_KEYS}
+                  forceColorMode="dark"
+                  fitView
+                  fitViewOptions={FIT_VIEW_OPTIONS}
+                  minZoom={0.2}
+                  style={{ width: '100%', height: '100%' }}
+                >
+                  <Background variant={BackgroundVariant.Dots} gap={20} />
+                  <Controls />
+                </ReactFlow>
+              </Box>
+            </ExpandableSurface>
+            <Text fontSize="sm" color="fg.muted">
+              Drag from a handle to connect shapes, double-click a shape to
+              rename it, and press Delete or Backspace to remove the selection.
+            </Text>
+          </Stack>
         </Stack>
-
-        <EditorPanel
-          title="Preview"
-          isStale={isStale}
-          actions={
-            <>
-              <HStack gap="2" aria-live="polite">
-                {isRendering && (
-                  <>
-                    <Spinner size="xs" color="fg.muted" />
-                    <Text fontSize="sm" color="fg.muted">
-                      Rendering…
-                    </Text>
-                  </>
-                )}
-              </HStack>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleDownloadSvg}
-                disabled={!hasSvg}
-              >
-                <Download aria-hidden="true" />
-                SVG
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleDownloadPng}
-                disabled={!hasSvg}
-              >
-                <Download aria-hidden="true" />
-                PNG
-              </Button>
-            </>
-          }
-        >
-          <MermaidPreview svg={svg} />
-        </EditorPanel>
-      </ToolPanels>
+      )}
     </Stack>
   );
 }
