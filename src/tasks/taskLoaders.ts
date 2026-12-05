@@ -3,6 +3,12 @@ import type {
   ConvertBase64Result,
 } from '@/features/base64/lib/convertBase64';
 import type {
+  ParseCsvRequest,
+  ParseCsvResult,
+  SerializeCsvRequest,
+  SerializeCsvResult,
+} from '@/features/csv/lib/csvDocument';
+import type {
   FormatJsonRequest,
   FormatJsonResult,
 } from '@/features/json/lib/formatJson';
@@ -54,6 +60,8 @@ export interface TaskMap {
   addAliases: Task<AddAliasesRequest, AddAliasesResult>;
   inspectJwt: Task<string, InspectJwtResult>;
   convertBase64: Task<ConvertBase64Request, ConvertBase64Result>;
+  parseCsv: Task<ParseCsvRequest, ParseCsvResult>;
+  serializeCsv: Task<SerializeCsvRequest, SerializeCsvResult>;
 }
 
 export type TaskName = keyof TaskMap;
@@ -98,4 +106,8 @@ export const taskLoaders: {
     import('@/features/jwt/lib/inspectJwt').then((m) => m.inspectJwt),
   convertBase64: () =>
     import('@/features/base64/lib/convertBase64').then((m) => m.convertBase64),
+  parseCsv: () =>
+    import('@/features/csv/lib/csvDocument').then((m) => m.parseCsv),
+  serializeCsv: () =>
+    import('@/features/csv/lib/csvDocument').then((m) => m.serializeCsv),
 };

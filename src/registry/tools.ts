@@ -130,6 +130,14 @@ export const tools: readonly ToolDefinition[] = [
     href: '/helpers/jwt-decoder',
     relatedToolIds: ['base64'],
   },
+  {
+    id: 'csv-editor',
+    name: 'CSV Editor',
+    description:
+      'Edit a spreadsheet, import a CSV file and export it with the separator you choose.',
+    groupId: 'helpers',
+    href: '/helpers/csv',
+  },
 ];
 
 export function getTool(id: ToolId): ToolDefinition {

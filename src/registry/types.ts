@@ -23,7 +23,8 @@ export type ToolId =
   | 'mermaid'
   | 'connection-string'
   | 'wsdl-inspector'
-  | 'jwt-decoder';
+  | 'jwt-decoder'
+  | 'csv-editor';
 
 export interface ToolGroup {
   id: ToolGroupId;
