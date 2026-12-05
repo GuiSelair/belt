@@ -45,13 +45,86 @@ interface CsvDataRowProps {
   onActivate(next: CellPosition): void;
   onChange(row: number, column: number, value: string): void;
   onMove(rowDelta: number, columnDelta: number): void;
+  onTab(shift: boolean): boolean;
   onRemove(index: number): void;
+}
+
+function useEditorFocus() {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    element.focus();
+    const length = element.value.length;
+    element.setSelectionRange(length, length);
+  }, []);
+
+  return ref;
+}
+
+function FocusedTextarea({
+  label,
+  value,
+  placeholder,
+  disabled,
+  onChange,
+  onKeyDown,
+  layout,
+}: {
+  label: string;
+  value: string;
+  placeholder?: string;
+  disabled: boolean;
+  onChange(event: ChangeEvent<HTMLTextAreaElement>): void;
+  onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void;
+  layout: 'cell' | 'header';
+}) {
+  const ref = useEditorFocus();
+  const header = layout === 'header';
+
+  return (
+    <chakra.textarea
+      ref={ref}
+      aria-label={label}
+      value={value}
+      placeholder={placeholder}
+      rows={1}
+      disabled={disabled}
+      tabIndex={0}
+      autoComplete="off"
+      spellCheck={false}
+      onChange={onChange}
+      onKeyDown={onKeyDown}
+      flex={header ? '1' : undefined}
+      minW={header ? '0' : undefined}
+      h="100%"
+      w={header ? undefined : '100%'}
+      minH="0"
+      px={header ? '1' : '2'}
+      py="2"
+      resize="none"
+      overflow="hidden"
+      whiteSpace="nowrap"
+      bg="transparent"
+      color="fg"
+      fontFamily="mono"
+      fontSize="sm"
+      border="0"
+      rounded="0"
+    />
+  );
 }
 
 function handleCellKeyDown(
   event: KeyboardEvent<HTMLTextAreaElement>,
   onMove: CsvDataRowProps['onMove'],
+  onTab: (shift: boolean) => boolean,
 ) {
+  if (event.key === 'Tab') {
+    if (onTab(event.shiftKey)) event.preventDefault();
+    return;
+  }
   if (event.key === 'ArrowUp') {
     event.preventDefault();
     onMove(-1, 0);
@@ -94,6 +167,7 @@ const CsvDataRow = memo(function CsvDataRow({
   onActivate,
   onChange,
   onMove,
+  onTab,
   onRemove,
 }: CsvDataRowProps) {
   const columns = indexesInRange(
@@ -161,6 +235,7 @@ const CsvDataRow = memo(function CsvDataRow({
           onActivate={onActivate}
           onChange={onChange}
           onMove={onMove}
+          onTab={onTab}
         />
       ))}
     </Box>
@@ -177,6 +252,7 @@ interface CsvCellProps {
   onActivate(next: CellPosition): void;
   onChange(row: number, column: number, value: string): void;
   onMove(rowDelta: number, columnDelta: number): void;
+  onTab(shift: boolean): boolean;
 }
 
 function CsvCell({
@@ -189,6 +265,7 @@ function CsvCell({
   onActivate,
   onChange,
   onMove,
+  onTab,
 }: CsvCellProps) {
   const label = cellLabel(rowIndex, columnIndex, headerRow);
 
@@ -201,7 +278,7 @@ function CsvCell({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    handleCellKeyDown(event, onMove);
+    handleCellKeyDown(event, onMove, onTab);
   }
 
   return (
@@ -219,35 +296,19 @@ function CsvCell({
       boxSizing="border-box"
     >
       {active ? (
-        <chakra.textarea
-          aria-label={label}
+        <FocusedTextarea
+          label={label}
           value={value}
-          rows={1}
           disabled={disabled}
-          autoFocus
-          autoComplete="off"
-          spellCheck={false}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          h="100%"
-          w="100%"
-          minH="0"
-          px="2"
-          py="2"
-          resize="none"
-          overflow="hidden"
-          whiteSpace="nowrap"
-          bg="transparent"
-          color="fg"
-          fontFamily="mono"
-          fontSize="sm"
-          border="0"
-          rounded="0"
+          layout="cell"
         />
       ) : (
         <chakra.button
           type="button"
           aria-label={label}
+          tabIndex={-1}
           disabled={disabled}
           onClick={handleActivate}
           h="100%"
@@ -280,6 +341,7 @@ interface ColumnHeaderProps {
   onActivate(next: CellPosition): void;
   onChange(row: number, column: number, value: string): void;
   onMove(rowDelta: number, columnDelta: number): void;
+  onTab(shift: boolean): boolean;
   onRemove(index: number): void;
 }
 
@@ -293,6 +355,7 @@ function ColumnHeader({
   onActivate,
   onChange,
   onMove,
+  onTab,
   onRemove,
 }: ColumnHeaderProps) {
   const letter = columnLabel(columnIndex);
@@ -311,7 +374,7 @@ function ColumnHeader({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    handleCellKeyDown(event, onMove);
+    handleCellKeyDown(event, onMove, onTab);
   }
 
   return (
@@ -334,37 +397,20 @@ function ColumnHeader({
       boxSizing="border-box"
     >
       {headerRow && active ? (
-        <chakra.textarea
-          aria-label={headerLabel}
+        <FocusedTextarea
+          label={headerLabel}
           value={value}
           placeholder={letter}
-          rows={1}
           disabled={disabled}
-          autoFocus
-          autoComplete="off"
-          spellCheck={false}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          flex="1"
-          minW="0"
-          h="100%"
-          minH="0"
-          px="1"
-          py="2"
-          resize="none"
-          overflow="hidden"
-          whiteSpace="nowrap"
-          bg="transparent"
-          color="fg"
-          fontFamily="mono"
-          fontSize="sm"
-          border="0"
-          rounded="0"
+          layout="header"
         />
       ) : headerRow ? (
         <chakra.button
           type="button"
           aria-label={headerLabel}
+          tabIndex={-1}
           disabled={disabled}
           onClick={handleActivate}
           flex="1"
@@ -498,6 +544,34 @@ export function CsvGrid({
     onActiveChange({ row, column });
   }
 
+  function handleTab(shift: boolean) {
+    if (rowCount === 0 || columnCount === 0) return false;
+    const lastColumn = columnCount - 1;
+    const lastRow = rowCount - 1;
+
+    if (!shift) {
+      if (active.column < lastColumn) {
+        onActiveChange({ row: active.row, column: active.column + 1 });
+        return true;
+      }
+      if (active.row < lastRow) {
+        onActiveChange({ row: active.row + 1, column: 0 });
+        return true;
+      }
+      return false;
+    }
+
+    if (active.column > 0) {
+      onActiveChange({ row: active.row, column: active.column - 1 });
+      return true;
+    }
+    if (active.row > 0) {
+      onActiveChange({ row: active.row - 1, column: lastColumn });
+      return true;
+    }
+    return false;
+  }
+
   return (
     <Box
       ref={scrollerRef}
@@ -556,6 +630,7 @@ export function CsvGrid({
                 onActivate={onActiveChange}
                 onChange={onCellChange}
                 onMove={handleMove}
+                onTab={handleTab}
                 onRemove={onRemoveColumn}
               />
             ))}
@@ -576,6 +651,7 @@ export function CsvGrid({
             onActivate={onActiveChange}
             onChange={onCellChange}
             onMove={handleMove}
+            onTab={handleTab}
             onRemove={onRemoveRow}
           />
         ))}

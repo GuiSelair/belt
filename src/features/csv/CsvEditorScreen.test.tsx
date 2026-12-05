@@ -188,4 +188,28 @@ describe('CsvEditorScreen', () => {
       new TextDecoder().decode(bytes.subarray(3)).startsWith('Name\r\n'),
     ).toBe(true);
   });
+
+  it('types into the next cell after tabbing', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CsvEditorScreen />);
+
+    await user.click(screen.getByRole('button', { name: 'Add column' }));
+    await user.click(screen.getByRole('button', { name: 'Add row' }));
+    const first = screen.getByRole('textbox', { name: 'Row 1, column A' });
+    await user.click(first);
+    await user.type(first, 'Ana');
+    await user.tab();
+
+    const second = await screen.findByRole('textbox', {
+      name: 'Row 1, column B',
+    });
+    expect(second).toHaveFocus();
+    await user.keyboard('Lisboa');
+    expect(second).toHaveValue('Lisboa');
+
+    await user.tab();
+    expect(
+      screen.getByRole('textbox', { name: 'Row 2, column A' }),
+    ).toHaveFocus();
+  });
 });
