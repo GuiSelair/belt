@@ -6,6 +6,7 @@ import { Box, Button, HStack, Stack, Text, chakra } from '@chakra-ui/react';
 import { Download, Eraser, Plus, Trash2, Upload } from 'lucide-react';
 
 import { SelectField } from '@/components/form/SelectField';
+import { SwitchField } from '@/components/form/SwitchField';
 import { TextField } from '@/components/form/TextField';
 import { StatusMessage } from '@/components/tool/StatusMessage';
 import { ToolToolbar } from '@/components/tool/ToolToolbar';
@@ -20,6 +21,7 @@ export function CsvEditorScreen() {
     rows,
     separator,
     separatorOptions,
+    headerRow,
     fileName,
     active,
     importError,
@@ -27,8 +29,10 @@ export function CsvEditorScreen() {
     isImporting,
     isExporting,
     canRemoveRow,
+    canRemoveActiveRow,
     canRemoveColumn,
     handleSeparatorChange,
+    handleHeaderRowChange,
     handleFileNameChange,
     handleActiveChange,
     handleCellChange,
@@ -48,6 +52,15 @@ export function CsvEditorScreen() {
   }
 
   const columnCount = rows[0]?.length ?? 0;
+  const removeRowName =
+    headerRow && active.row === 0
+      ? 'Remove row'
+      : `Remove row ${headerRow ? active.row : active.row + 1}`;
+  const summary = `${sheetSummary(rows.length, columnCount, headerRow)}. ${
+    headerRow
+      ? 'The first row is the header, and the separator applies to import and export.'
+      : 'The separator applies to import and export.'
+  }`;
 
   return (
     <Stack gap="6">
@@ -67,6 +80,12 @@ export function CsvEditorScreen() {
             onChange={handleFileNameChange}
           />
         </Box>
+        <SwitchField
+          label="First row is a header"
+          checked={headerRow}
+          onChange={handleHeaderRowChange}
+          disabled={isImporting}
+        />
       </ToolToolbar>
 
       <HStack gap="2" wrap="wrap">
@@ -127,10 +146,10 @@ export function CsvEditorScreen() {
           size="sm"
           variant="outline"
           onClick={handleRemoveActiveRow}
-          disabled={isImporting || !canRemoveRow}
+          disabled={isImporting || !canRemoveActiveRow}
         >
           <Trash2 aria-hidden="true" />
-          {`Remove row ${active.row + 1}`}
+          {removeRowName}
         </Button>
         <Button
           size="sm"
@@ -159,12 +178,13 @@ export function CsvEditorScreen() {
       )}
 
       <Text color="fg.muted" fontSize="sm">
-        {`${sheetSummary(rows.length, columnCount)}. The separator applies to import and export.`}
+        {summary}
       </Text>
 
       <CsvGrid
         rows={rows}
         active={active}
+        headerRow={headerRow}
         disabled={isImporting}
         canRemoveRow={canRemoveRow}
         canRemoveColumn={canRemoveColumn}

@@ -52,6 +52,7 @@ function failureMessage<Result extends { ok: boolean; error?: string }>(
 export function useCsvEditorScreen() {
   const [rows, setRows] = useState(createSheet);
   const [separator, setSeparator] = useState(',');
+  const [headerRow, setHeaderRow] = useState(false);
   const [fileName, setFileName] = useState(DEFAULT_CSV_FILE_NAME);
   const [active, setActive] = useState<CellPosition>({ row: 0, column: 0 });
   const [importJob, setImportJob] = useState<ImportJob | null>(null);
@@ -87,6 +88,10 @@ export function useCsvEditorScreen() {
     setSeparator(next);
   }, []);
 
+  const handleHeaderRowChange = useCallback((next: boolean) => {
+    setHeaderRow(next);
+  }, []);
+
   const handleFileNameChange = useCallback((next: string) => {
     setFileName(next);
   }, []);
@@ -110,17 +115,26 @@ export function useCsvEditorScreen() {
     setRows((current) => addColumn(current));
   }, []);
 
-  const handleRemoveRow = useCallback((index: number) => {
-    setRows((current) => removeRow(current, index));
-  }, []);
+  const handleRemoveRow = useCallback(
+    (index: number) => {
+      setRows((current) => {
+        if (headerRow && index === 0) return current;
+        return removeRow(current, index);
+      });
+    },
+    [headerRow],
+  );
 
   const handleRemoveColumn = useCallback((index: number) => {
     setRows((current) => removeColumn(current, index));
   }, []);
 
   const handleRemoveActiveRow = useCallback(() => {
-    setRows((current) => removeRow(current, active.row));
-  }, [active.row]);
+    setRows((current) => {
+      if (headerRow && active.row === 0) return current;
+      return removeRow(current, active.row);
+    });
+  }, [active.row, headerRow]);
 
   const handleRemoveActiveColumn = useCallback(() => {
     setRows((current) => removeColumn(current, active.column));
@@ -172,6 +186,7 @@ export function useCsvEditorScreen() {
     readGeneration.current += 1;
     setIsReadingFile(false);
     setRows(createSheet());
+    setHeaderRow(false);
     setImportJob(null);
     setSeenImport(null);
     setImportError(null);
@@ -213,6 +228,7 @@ export function useCsvEditorScreen() {
     rows,
     separator,
     separatorOptions,
+    headerRow,
     fileName,
     active,
     importError,
@@ -220,8 +236,12 @@ export function useCsvEditorScreen() {
     isImporting: isReadingFile || isImportPending,
     isExporting: isExportPending,
     canRemoveRow: rowCount > 1,
+    canRemoveActiveRow: headerRow
+      ? active.row > 0 && rowCount > 1
+      : rowCount > 1,
     canRemoveColumn: columnCount > 1,
     handleSeparatorChange,
+    handleHeaderRowChange,
     handleFileNameChange,
     handleActiveChange,
     handleCellChange,

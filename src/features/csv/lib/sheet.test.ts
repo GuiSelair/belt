@@ -20,6 +20,8 @@ describe('sheet editing', () => {
     expect(columnLabel(25)).toBe('Z');
     expect(columnLabel(26)).toBe('AA');
     expect(cellLabel(0, 1)).toBe('Row 1, column B');
+    expect(cellLabel(0, 0, true)).toBe('Header, column A');
+    expect(cellLabel(1, 0, true)).toBe('Row 1, column A');
   });
 
   it('adds and removes rows and columns without emptying the sheet', () => {
@@ -52,6 +54,7 @@ describe('sheet editing', () => {
       column: 2,
     });
     expect(sheetSummary(1, 4)).toBe('4 columns, 1 row');
+    expect(sheetSummary(8, 4, true)).toBe('4 columns, 7 rows');
     expect(csvFileName('  people.txt ')).toBe('people.txt.csv');
     expect(csvFileName('folder/report.CSV')).toBe('report.CSV');
     expect(csvFileName('   ')).toBe('data.csv');

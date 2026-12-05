@@ -27,13 +27,25 @@ export function columnLabel(index: number) {
   return label;
 }
 
-export function cellLabel(rowIndex: number, columnIndex: number) {
-  return `Row ${rowIndex + 1}, column ${columnLabel(columnIndex)}`;
+export function cellLabel(
+  rowIndex: number,
+  columnIndex: number,
+  headerRow = false,
+) {
+  const letter = columnLabel(columnIndex);
+  if (headerRow && rowIndex === 0) return `Header, column ${letter}`;
+  const number = headerRow ? rowIndex : rowIndex + 1;
+  return `Row ${number}, column ${letter}`;
 }
 
-export function sheetSummary(rowCount: number, columnCount: number) {
+export function sheetSummary(
+  rowCount: number,
+  columnCount: number,
+  headerRow = false,
+) {
+  const countedRows = headerRow ? Math.max(0, rowCount - 1) : rowCount;
   const columns = columnCount === 1 ? '1 column' : `${columnCount} columns`;
-  const rows = rowCount === 1 ? '1 row' : `${rowCount} rows`;
+  const rows = countedRows === 1 ? '1 row' : `${countedRows} rows`;
   return `${columns}, ${rows}`;
 }
 

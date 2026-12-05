@@ -22,6 +22,7 @@ import { cellLabel, columnLabel, type CellPosition } from './lib/sheet';
 interface CsvGridProps {
   rows: string[][];
   active: CellPosition;
+  headerRow?: boolean;
   disabled?: boolean;
   canRemoveRow: boolean;
   canRemoveColumn: boolean;
@@ -33,10 +34,12 @@ interface CsvGridProps {
 
 interface CsvDataRowProps {
   rowIndex: number;
+  bodyStart: number;
   cells: string[];
   activeColumn: number | null;
   columnStart: number;
   columnEnd: number;
+  headerRow: boolean;
   disabled: boolean;
   canRemove: boolean;
   onActivate(next: CellPosition): void;
@@ -80,10 +83,12 @@ function handleCellKeyDown(
 
 const CsvDataRow = memo(function CsvDataRow({
   rowIndex,
+  bodyStart,
   cells,
   activeColumn,
   columnStart,
   columnEnd,
+  headerRow,
   disabled,
   canRemove,
   onActivate,
@@ -96,6 +101,8 @@ const CsvDataRow = memo(function CsvDataRow({
     Math.min(columnEnd, cells.length),
     activeColumn ?? -1,
   );
+  const displayNumber = headerRow ? rowIndex : rowIndex + 1;
+  const bodyIndex = rowIndex - bodyStart;
 
   function handleRemove() {
     onRemove(rowIndex);
@@ -104,9 +111,9 @@ const CsvDataRow = memo(function CsvDataRow({
   return (
     <Box
       role="row"
-      aria-rowindex={rowIndex + 2}
+      aria-rowindex={bodyIndex + 2}
       position="absolute"
-      top={`${CSV_HEADER_HEIGHT + rowIndex * CSV_ROW_HEIGHT}px`}
+      top={`${CSV_HEADER_HEIGHT + bodyIndex * CSV_ROW_HEIGHT}px`}
       left="0"
       w="100%"
       h={`${CSV_ROW_HEIGHT}px`}
@@ -129,10 +136,10 @@ const CsvDataRow = memo(function CsvDataRow({
         boxSizing="border-box"
       >
         <chakra.span fontSize="xs" color="fg.muted" fontFamily="mono">
-          {rowIndex + 1}
+          {displayNumber}
         </chakra.span>
         <IconButton
-          aria-label={`Remove row ${rowIndex + 1}`}
+          aria-label={`Remove row ${displayNumber}`}
           variant="ghost"
           size="xs"
           tabIndex={-1}
@@ -149,6 +156,7 @@ const CsvDataRow = memo(function CsvDataRow({
           columnIndex={columnIndex}
           value={cells[columnIndex] ?? ''}
           active={columnIndex === activeColumn}
+          headerRow={headerRow}
           disabled={disabled}
           onActivate={onActivate}
           onChange={onChange}
@@ -164,6 +172,7 @@ interface CsvCellProps {
   columnIndex: number;
   value: string;
   active: boolean;
+  headerRow?: boolean;
   disabled: boolean;
   onActivate(next: CellPosition): void;
   onChange(row: number, column: number, value: string): void;
@@ -175,12 +184,13 @@ function CsvCell({
   columnIndex,
   value,
   active,
+  headerRow = false,
   disabled,
   onActivate,
   onChange,
   onMove,
 }: CsvCellProps) {
-  const label = cellLabel(rowIndex, columnIndex);
+  const label = cellLabel(rowIndex, columnIndex, headerRow);
 
   function handleActivate() {
     onActivate({ row: rowIndex, column: columnIndex });
@@ -262,21 +272,46 @@ function CsvCell({
 
 interface ColumnHeaderProps {
   columnIndex: number;
+  value: string;
+  active: boolean;
+  headerRow: boolean;
   disabled: boolean;
   canRemove: boolean;
+  onActivate(next: CellPosition): void;
+  onChange(row: number, column: number, value: string): void;
+  onMove(rowDelta: number, columnDelta: number): void;
   onRemove(index: number): void;
 }
 
 function ColumnHeader({
   columnIndex,
+  value,
+  active,
+  headerRow,
   disabled,
   canRemove,
+  onActivate,
+  onChange,
+  onMove,
   onRemove,
 }: ColumnHeaderProps) {
-  const label = columnLabel(columnIndex);
+  const letter = columnLabel(columnIndex);
+  const headerLabel = cellLabel(0, columnIndex, true);
 
   function handleRemove() {
     onRemove(columnIndex);
+  }
+
+  function handleActivate() {
+    onActivate({ row: 0, column: columnIndex });
+  }
+
+  function handleChange(event: ChangeEvent<HTMLTextAreaElement>) {
+    onChange(0, columnIndex, event.target.value);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    handleCellKeyDown(event, onMove);
   }
 
   return (
@@ -288,6 +323,7 @@ function ColumnHeader({
       left={`${CSV_GUTTER_WIDTH + columnIndex * CSV_COLUMN_WIDTH}px`}
       align="center"
       justify="space-between"
+      gap="1"
       w={`${CSV_COLUMN_WIDTH}px`}
       h="100%"
       px="2"
@@ -297,11 +333,62 @@ function ColumnHeader({
       borderColor="border.muted"
       boxSizing="border-box"
     >
-      <chakra.span fontSize="xs" color="fg.muted" fontFamily="mono">
-        {label}
-      </chakra.span>
+      {headerRow && active ? (
+        <chakra.textarea
+          aria-label={headerLabel}
+          value={value}
+          placeholder={letter}
+          rows={1}
+          disabled={disabled}
+          autoFocus
+          autoComplete="off"
+          spellCheck={false}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          flex="1"
+          minW="0"
+          h="100%"
+          minH="0"
+          px="1"
+          py="2"
+          resize="none"
+          overflow="hidden"
+          whiteSpace="nowrap"
+          bg="transparent"
+          color="fg"
+          fontFamily="mono"
+          fontSize="sm"
+          border="0"
+          rounded="0"
+        />
+      ) : headerRow ? (
+        <chakra.button
+          type="button"
+          aria-label={headerLabel}
+          disabled={disabled}
+          onClick={handleActivate}
+          flex="1"
+          minW="0"
+          h="100%"
+          overflow="hidden"
+          textOverflow="ellipsis"
+          whiteSpace="nowrap"
+          textAlign="left"
+          bg="transparent"
+          color={value ? 'fg' : 'fg.muted'}
+          fontFamily="mono"
+          fontSize="sm"
+          cursor="text"
+        >
+          {value || letter}
+        </chakra.button>
+      ) : (
+        <chakra.span fontSize="xs" color="fg.muted" fontFamily="mono">
+          {letter}
+        </chakra.span>
+      )}
       <IconButton
-        aria-label={`Remove column ${label}`}
+        aria-label={`Remove column ${letter}`}
         variant="ghost"
         size="xs"
         tabIndex={-1}
@@ -317,6 +404,7 @@ function ColumnHeader({
 export function CsvGrid({
   rows,
   active,
+  headerRow = false,
   disabled = false,
   canRemoveRow,
   canRemoveColumn,
@@ -330,13 +418,20 @@ export function CsvGrid({
   const [viewport, setViewport] = useState({ width: 960, height: 640 });
   const rowCount = rows.length;
   const columnCount = rows[0]?.length ?? 0;
-  const rowWindow = visibleRowRange(rowCount, scroll.top, viewport.height);
+  const bodyStart = headerRow ? 1 : 0;
+  const bodyCount = Math.max(0, rowCount - bodyStart);
+  const rowWindow = visibleRowRange(bodyCount, scroll.top, viewport.height);
   const columnWindow = visibleColumnRange(
     columnCount,
     scroll.left,
     viewport.width,
   );
-  const rowIndexes = indexesInRange(rowWindow.start, rowWindow.end, active.row);
+  const pinnedBody = active.row >= bodyStart ? active.row - bodyStart : -1;
+  const rowIndexes = indexesInRange(
+    rowWindow.start,
+    rowWindow.end,
+    pinnedBody,
+  ).map((index) => index + bodyStart);
   const columnIndexes = indexesInRange(
     columnWindow.start,
     columnWindow.end,
@@ -368,19 +463,21 @@ export function CsvGrid({
   useEffect(() => {
     const element = scrollerRef.current;
     if (!element) return;
-    const nextTop = scrollTopForRow(
-      active.row,
-      element.scrollTop,
-      element.clientHeight,
-    );
+    if (active.row >= bodyStart) {
+      const nextTop = scrollTopForRow(
+        active.row - bodyStart,
+        element.scrollTop,
+        element.clientHeight,
+      );
+      if (nextTop !== element.scrollTop) element.scrollTop = nextTop;
+    }
     const nextLeft = scrollLeftForColumn(
       active.column,
       element.scrollLeft,
       element.clientWidth,
     );
-    if (nextTop !== element.scrollTop) element.scrollTop = nextTop;
     if (nextLeft !== element.scrollLeft) element.scrollLeft = nextLeft;
-  }, [active]);
+  }, [active, bodyStart]);
 
   function handleScroll(event: UIEvent<HTMLDivElement>) {
     const { scrollTop, scrollLeft } = event.currentTarget;
@@ -406,7 +503,7 @@ export function CsvGrid({
       ref={scrollerRef}
       role="grid"
       aria-label="CSV spreadsheet"
-      aria-rowcount={rowCount + 1}
+      aria-rowcount={headerRow ? Math.max(rowCount, 1) : rowCount + 1}
       aria-colcount={columnCount + 1}
       aria-disabled={disabled || undefined}
       overflow="auto"
@@ -422,7 +519,7 @@ export function CsvGrid({
         role="rowgroup"
         position="relative"
         w={`${CSV_GUTTER_WIDTH + columnCount * CSV_COLUMN_WIDTH}px`}
-        h={`${CSV_HEADER_HEIGHT + rowCount * CSV_ROW_HEIGHT}px`}
+        h={`${CSV_HEADER_HEIGHT + bodyCount * CSV_ROW_HEIGHT}px`}
       >
         <Box
           position="sticky"
@@ -449,8 +546,16 @@ export function CsvGrid({
               <ColumnHeader
                 key={columnIndex}
                 columnIndex={columnIndex}
+                value={rows[0]?.[columnIndex] ?? ''}
+                active={
+                  headerRow && active.row === 0 && active.column === columnIndex
+                }
+                headerRow={headerRow}
                 disabled={disabled}
                 canRemove={canRemoveColumn}
+                onActivate={onActiveChange}
+                onChange={onCellChange}
+                onMove={handleMove}
                 onRemove={onRemoveColumn}
               />
             ))}
@@ -460,10 +565,12 @@ export function CsvGrid({
           <CsvDataRow
             key={rowIndex}
             rowIndex={rowIndex}
+            bodyStart={bodyStart}
             cells={rows[rowIndex] ?? []}
             activeColumn={rowIndex === active.row ? active.column : null}
             columnStart={columnWindow.start}
             columnEnd={columnWindow.end}
+            headerRow={headerRow}
             disabled={disabled}
             canRemove={canRemoveRow}
             onActivate={onActiveChange}

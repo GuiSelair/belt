@@ -134,7 +134,7 @@ export const tools: readonly ToolDefinition[] = [
     id: 'csv-editor',
     name: 'CSV Editor',
     description:
-      'Edit a spreadsheet, import a CSV file and export it with the separator you choose.',
+      'Edit a spreadsheet, choose whether the first row is a header, then import or export CSV with the separator you pick.',
     groupId: 'helpers',
     href: '/helpers/csv',
   },

@@ -141,4 +141,46 @@ describe('CsvEditorScreen', () => {
       screen.getByRole('textbox', { name: 'Row 1, column A' }),
     ).toHaveValue('keep');
   });
+
+  it('uses the first row as column titles and writes it back', async () => {
+    const user = userEvent.setup();
+    const download = mockDownload();
+    renderWithProviders(<CsvEditorScreen />);
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'Row 1, column A' }),
+      'Name',
+    );
+    await user.click(
+      screen.getByRole('checkbox', { name: 'First row is a header' }),
+    );
+
+    expect(screen.getByText(/4 columns, 7 rows/)).toBeInTheDocument();
+    expect(screen.getByText(/first row is the header/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('textbox', { name: 'Header, column A' }),
+    ).toHaveValue('Name');
+    expect(
+      screen.getByRole('button', { name: 'Row 1, column A' }),
+    ).toHaveTextContent('');
+    expect(screen.getByRole('button', { name: 'Remove row' })).toBeDisabled();
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'First row is a header' }),
+    );
+    expect(
+      screen.getByRole('textbox', { name: 'Row 1, column A' }),
+    ).toHaveValue('Name');
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'First row is a header' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Export' }));
+
+    await waitFor(() => expect(download.names).toEqual(['data.csv']));
+    const bytes = await download.bytes();
+    expect(
+      new TextDecoder().decode(bytes.subarray(3)).startsWith('Name,'),
+    ).toBe(true);
+  });
 });
