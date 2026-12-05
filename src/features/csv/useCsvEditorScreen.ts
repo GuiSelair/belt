@@ -26,8 +26,6 @@ import {
 export const separatorOptions: SelectOption<string>[] = [
   { value: ',', label: 'Comma (,)' },
   { value: ';', label: 'Semicolon (;)' },
-  { value: '\t', label: 'Tab' },
-  { value: '|', label: 'Pipe (|)' },
 ];
 
 interface ImportJob {

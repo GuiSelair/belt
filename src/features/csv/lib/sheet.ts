@@ -1,5 +1,5 @@
-export const INITIAL_ROW_COUNT = 8;
-export const INITIAL_COLUMN_COUNT = 4;
+export const INITIAL_ROW_COUNT = 1;
+export const INITIAL_COLUMN_COUNT = 1;
 export const DEFAULT_CSV_FILE_NAME = 'data.csv';
 
 export interface CellPosition {

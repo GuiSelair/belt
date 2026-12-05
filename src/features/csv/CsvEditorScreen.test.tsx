@@ -40,13 +40,20 @@ describe('CsvEditorScreen', () => {
     const download = mockDownload();
     renderWithProviders(<CsvEditorScreen />);
 
-    expect(screen.getByText(/4 columns, 8 rows/)).toBeInTheDocument();
+    expect(screen.getByText(/1 column, 1 row/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('option', { name: 'Tab' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('option', { name: 'Pipe (|)' }),
+    ).not.toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Separator'), ';');
     await user.clear(screen.getByRole('textbox', { name: 'Row 1, column A' }));
     await user.type(
       screen.getByRole('textbox', { name: 'Row 1, column A' }),
       'Ana',
     );
+    await user.click(screen.getByRole('button', { name: 'Add column' }));
     await user.click(screen.getByRole('button', { name: 'Row 1, column B' }));
     await user.type(
       screen.getByRole('textbox', { name: 'Row 1, column B' }),
@@ -57,9 +64,7 @@ describe('CsvEditorScreen', () => {
     await waitFor(() => expect(download.names).toEqual(['data.csv']));
     const bytes = await download.bytes();
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
-    expect(new TextDecoder().decode(bytes.slice(3))).toBe(
-      'Ana;2;;\r\n;;;\r\n;;;\r\n;;;\r\n;;;\r\n;;;\r\n;;;\r\n;;;\r\n',
-    );
+    expect(new TextDecoder().decode(bytes.slice(3))).toBe('Ana;2\r\n');
   });
 
   it('imports a file on the worker and keeps editing it', async () => {
@@ -155,14 +160,14 @@ describe('CsvEditorScreen', () => {
       screen.getByRole('checkbox', { name: 'First row is a header' }),
     );
 
-    expect(screen.getByText(/4 columns, 7 rows/)).toBeInTheDocument();
+    expect(screen.getByText(/1 column, 0 rows/)).toBeInTheDocument();
     expect(screen.getByText(/first row is the header/)).toBeInTheDocument();
     expect(
       screen.getByRole('textbox', { name: 'Header, column A' }),
     ).toHaveValue('Name');
     expect(
-      screen.getByRole('button', { name: 'Row 1, column A' }),
-    ).toHaveTextContent('');
+      screen.queryByRole('button', { name: 'Row 1, column A' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove row' })).toBeDisabled();
 
     await user.click(
@@ -180,7 +185,7 @@ describe('CsvEditorScreen', () => {
     await waitFor(() => expect(download.names).toEqual(['data.csv']));
     const bytes = await download.bytes();
     expect(
-      new TextDecoder().decode(bytes.subarray(3)).startsWith('Name,'),
+      new TextDecoder().decode(bytes.subarray(3)).startsWith('Name\r\n'),
     ).toBe(true);
   });
 });

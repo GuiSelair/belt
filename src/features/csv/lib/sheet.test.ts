@@ -53,8 +53,9 @@ describe('sheet editing', () => {
       row: 1,
       column: 2,
     });
-    expect(sheetSummary(1, 4)).toBe('4 columns, 1 row');
-    expect(sheetSummary(8, 4, true)).toBe('4 columns, 7 rows');
+    expect(sheetSummary(1, 1)).toBe('1 column, 1 row');
+    expect(sheetSummary(1, 1, true)).toBe('1 column, 0 rows');
+    expect(createSheet()).toEqual([['']]);
     expect(csvFileName('  people.txt ')).toBe('people.txt.csv');
     expect(csvFileName('folder/report.CSV')).toBe('report.CSV');
     expect(csvFileName('   ')).toBe('data.csv');
