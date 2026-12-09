@@ -8,7 +8,12 @@ export const tools: readonly ToolDefinition[] = [
       'Format JSON with your preferred indentation, without losing big-number precision.',
     groupId: 'beautify',
     href: '/beautify/json',
-    relatedToolIds: ['json-minify', 'json-validation', 'json-to-json-schema'],
+    relatedToolIds: [
+      'json-minify',
+      'json-validation',
+      'json-to-json-schema',
+      'json-stringify',
+    ],
   },
   {
     id: 'jsx-beautify',
@@ -34,7 +39,7 @@ export const tools: readonly ToolDefinition[] = [
       'Strip every optional whitespace from JSON, without losing big-number precision.',
     groupId: 'minify',
     href: '/minify/json',
-    relatedToolIds: ['json-beautify', 'json-validation'],
+    relatedToolIds: ['json-beautify', 'json-validation', 'json-stringify'],
   },
   {
     id: 'json-validation',
@@ -43,7 +48,12 @@ export const tools: readonly ToolDefinition[] = [
       'Check whether JSON is valid and jump straight to the line and column that breaks it.',
     groupId: 'validation',
     href: '/validation/json',
-    relatedToolIds: ['json-beautify', 'json-minify', 'json-to-json-schema'],
+    relatedToolIds: [
+      'json-beautify',
+      'json-minify',
+      'json-to-json-schema',
+      'json-stringify',
+    ],
   },
   {
     id: 'xml-validation',
@@ -79,6 +89,15 @@ export const tools: readonly ToolDefinition[] = [
     groupId: 'transformations',
     href: '/transformations/json-to-json-schema',
     relatedToolIds: ['json-validation', 'json-beautify'],
+  },
+  {
+    id: 'json-stringify',
+    name: 'JSON Stringify',
+    description:
+      'Turn a JSON.stringify string into formatted JSON, or formatted JSON into a JSON.stringify string.',
+    groupId: 'transformations',
+    href: '/transformations/json-stringify',
+    relatedToolIds: ['json-beautify', 'json-minify', 'json-validation'],
   },
   {
     id: 'sql-aliases',
