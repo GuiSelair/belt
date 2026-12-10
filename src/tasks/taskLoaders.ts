@@ -16,6 +16,10 @@ import type {
   GenerateJsonSchemaRequest,
   GenerateJsonSchemaResult,
 } from '@/features/json/lib/schema/generateJsonSchema';
+import type {
+  ConvertJsonStringifyRequest,
+  ConvertJsonStringifyResult,
+} from '@/features/json/stringify/lib/convertJsonStringify';
 import type { ValidateJsonResult } from '@/features/json/lib/validateJson';
 import type {
   FormatJsxRequest,
@@ -50,6 +54,10 @@ export interface TaskMap {
   formatJson: Task<FormatJsonRequest, FormatJsonResult>;
   validateJson: Task<string, ValidateJsonResult>;
   generateJsonSchema: Task<GenerateJsonSchemaRequest, GenerateJsonSchemaResult>;
+  convertJsonStringify: Task<
+    ConvertJsonStringifyRequest,
+    ConvertJsonStringifyResult
+  >;
   formatJsx: Task<FormatJsxRequest, FormatJsxResult>;
   beautifyXml: Task<BeautifyXmlRequest, BeautifyXmlDocumentResult>;
   validateXml: Task<string, XmlValidationResult>;
@@ -83,6 +91,10 @@ export const taskLoaders: {
   generateJsonSchema: () =>
     import('@/features/json/lib/schema/generateJsonSchema').then(
       (m) => m.generateJsonSchema,
+    ),
+  convertJsonStringify: () =>
+    import('@/features/json/stringify/lib/convertJsonStringify').then(
+      (m) => m.convertJsonStringify,
     ),
   formatJsx: () =>
     import('@/features/jsx/lib/formatJsx').then((m) => m.formatJsx),

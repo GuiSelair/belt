@@ -20,6 +20,7 @@ registra apenas a página e o tipo de ação.
 | Validation      | SQL Validation            | `/validation/sql`                      |
 | Transformations | XML to XSD                | `/transformations/xml-to-xsd`          |
 | Transformations | JSON to JSON Schema       | `/transformations/json-to-json-schema` |
+| Transformations | JSON Stringify            | `/transformations/json-stringify`      |
 | Transformations | SQL Aliases               | `/transformations/sql-aliases`         |
 | Transformations | Base64                    | `/transformations/base64`              |
 | Diagrams        | Mermaid                   | `/diagrams/mermaid`                    |

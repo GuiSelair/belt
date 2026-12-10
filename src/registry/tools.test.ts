@@ -21,6 +21,9 @@ describe('tool registry', () => {
   it('resolves featured tools by id', () => {
     expect(getTool('json-beautify').href).toBe('/beautify/json');
     expect(getTool('xml-to-xsd').href).toBe('/transformations/xml-to-xsd');
+    expect(getTool('json-stringify').href).toBe(
+      '/transformations/json-stringify',
+    );
   });
 
   it('resolves a tool from its route', () => {
@@ -45,6 +48,20 @@ describe('tool registry', () => {
     expect(relatedIds('json-minify')).toContain('json-beautify');
     expect(relatedIds('xml-validation')).toContain('xml-beautify');
     expect(relatedIds('xml-beautify')).toContain('xml-validation');
+  });
+
+  it('relates JSON stringify to the other JSON tools', () => {
+    const relatedIds = (id: Parameters<typeof getRelatedTools>[0]) =>
+      getRelatedTools(id).map((tool) => tool.id);
+
+    expect(relatedIds('json-stringify')).toEqual([
+      'json-beautify',
+      'json-minify',
+      'json-validation',
+    ]);
+    expect(relatedIds('json-beautify')).toContain('json-stringify');
+    expect(relatedIds('json-minify')).toContain('json-stringify');
+    expect(relatedIds('json-validation')).toContain('json-stringify');
   });
 
   it('relates base64 and the jwt decoder', () => {

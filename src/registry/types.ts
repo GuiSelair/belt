@@ -18,6 +18,7 @@ export type ToolId =
   | 'sql-validation'
   | 'xml-to-xsd'
   | 'json-to-json-schema'
+  | 'json-stringify'
   | 'sql-aliases'
   | 'base64'
   | 'mermaid'
