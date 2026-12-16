@@ -27,6 +27,7 @@ registra apenas a página e o tipo de ação.
 | Helpers         | Connection String Builder | `/helpers/connection-string`           |
 | Helpers         | WSDL Inspector            | `/helpers/wsdl-inspector`              |
 | Helpers         | JWT Decoder               | `/helpers/jwt-decoder`                 |
+| Helpers         | UNIX Timestamp            | `/helpers/unix-timestamp`              |
 | Helpers         | CSV Editor                | `/helpers/csv`                         |
 
 O header também tem links para [transform.tools](https://transform.tools),
