@@ -92,7 +92,7 @@ Título:
 - Com ID: `<BRANCH TYPE>/<ID> - <DESCRIPTION>`
 - Sem ID: `<BRANCH TYPE> - <DESCRIPTION>`
 
-`<BRANCH TYPE>` é o prefixo da branch: `feature` ou `bug`. A descrição vem depois de ` - `.
+`<BRANCH TYPE>` é o prefixo da branch: `feature` ou `bug`. A descrição vem depois de `-`.
 
 A descrição é curta, em português. Use substantivação direta ou verbo no presente do indicativo, resumindo o escopo principal em até 70 caracteres.
 
@@ -110,8 +110,9 @@ O corpo do pull request é em português e segue o texto abaixo.
 Gere o texto do corpo do Pull Request seguindo este formato exato, mantendo um tom técnico, impessoal e descritivo:
 
 ### 1. Regras de Estilo e Redação
+
 - **Impessoalidade:** Escreva na terceira pessoa ou usando substantivos de ação ("Criação de...", "Adição de...", "Atualização em...", "Remoção de..."). Nunca use primeira pessoa ("Eu criei", "Nós fizemos").
-- **Causa e Efeito Técnico:** Sempre que listar uma alteração, conecte a mudança ao seu impacto ou detalhe técnico (ex: *"Validação de payload via Zod, garantindo o retorno HTTP 400 para campos inválidos"*).
+- **Causa e Efeito Técnico:** Sempre que listar uma alteração, conecte a mudança ao seu impacto ou detalhe técnico (ex: _"Validação de payload via Zod, garantindo o retorno HTTP 400 para campos inválidos"_).
 - **Precisão:** Cite nomes reais de rotas, métodos HTTP, status codes, tabelas ou classes presentes no contexto/diff.
 
 ### 2. Estrutura Obrigatória (Markdown)
@@ -119,23 +120,29 @@ Gere o texto do corpo do Pull Request seguindo este formato exato, mantendo um t
 Use exatamente estas seções:
 
 #### ## Contexto e Objetivo
+
 Um único parágrafo curto (1 a 2 frases) no formato: `[Substantivo da ação] + [o que foi feito], com [principais mecanismos técnicos]`.
-*Exemplo:* "Implementação do endpoint REST para cadastro de usuário, com validação de dados de entrada, hash de senha e retorno HTTP 201."
+_Exemplo:_ "Implementação do endpoint REST para cadastro de usuário, com validação de dados de entrada, hash de senha e retorno HTTP 201."
 
 #### ## Alterações Técnicas
+
 Lista em tópicos (bullet points), iniciando cada item com um substantivo ou verbo no particípio/presente, detalhando o que foi modificado no código:
-* Criação da rota `POST /users` no controller de usuários.
-* Adição de schema de validação para e-mail único e formato de senha.
-* Implementação da camada de serviço com criptografia de senha antes da persistência.
-* Inclusão de testes unitários e de integração cobrindo cenários de sucesso e erro.
+
+- Criação da rota `POST /users` no controller de usuários.
+- Adição de schema de validação para e-mail único e formato de senha.
+- Implementação da camada de serviço com criptografia de senha antes da persistência.
+- Inclusão de testes unitários e de integração cobrindo cenários de sucesso e erro.
 
 #### ## Contratos e Comportamentos (Opcional - incluir se houver mudança de API/Banco)
+
 Resumo rápido dos retornos ou impactos esperados:
-* **Sucesso:** Retorna `201 Created` com os dados públicos do usuário criado.
-* **Erro de validação:** Retorna `400 Bad Request` detalhando os campos inválidos.
-* **Conflito:** Retorna `409 Conflict` caso o e-mail já esteja cadastrado.
+
+- **Sucesso:** Retorna `201 Created` com os dados públicos do usuário criado.
+- **Erro de validação:** Retorna `400 Bad Request` detalhando os campos inválidos.
+- **Conflito:** Retorna `409 Conflict` caso o e-mail já esteja cadastrado.
 
 ### 3. O que evitar
+
 - Não explique conceitos básicos de programação (ex: não explique o que é REST ou o que é status 201).
 - Não inclua saudações, conclusões genéricas ou checklists vazios, a menos que solicitados.
 - Se alguma informação (como testes ou status code específico) não estiver clara no diff, omita em vez de supor.
