@@ -34,6 +34,10 @@ import type {
   ValidateSqlRequest,
   ValidateSqlResult,
 } from '@/features/sql/lib/validateSql';
+import type {
+  FormatUnixTimestampRequest,
+  FormatUnixTimestampResult,
+} from '@/features/unix-timestamp/lib/formatUnixTimestamp';
 import type { InspectWsdlResult } from '@/features/wsdl/lib/inspectWsdl';
 import type {
   BeautifyXmlDocumentResult,
@@ -68,6 +72,10 @@ export interface TaskMap {
   addAliases: Task<AddAliasesRequest, AddAliasesResult>;
   inspectJwt: Task<string, InspectJwtResult>;
   convertBase64: Task<ConvertBase64Request, ConvertBase64Result>;
+  formatUnixTimestamp: Task<
+    FormatUnixTimestampRequest,
+    FormatUnixTimestampResult
+  >;
   parseCsv: Task<ParseCsvRequest, ParseCsvResult>;
   serializeCsv: Task<SerializeCsvRequest, SerializeCsvResult>;
 }
@@ -118,6 +126,10 @@ export const taskLoaders: {
     import('@/features/jwt/lib/inspectJwt').then((m) => m.inspectJwt),
   convertBase64: () =>
     import('@/features/base64/lib/convertBase64').then((m) => m.convertBase64),
+  formatUnixTimestamp: () =>
+    import('@/features/unix-timestamp/lib/formatUnixTimestamp').then(
+      (m) => m.formatUnixTimestamp,
+    ),
   parseCsv: () =>
     import('@/features/csv/lib/csvDocument').then((m) => m.parseCsv),
   serializeCsv: () =>

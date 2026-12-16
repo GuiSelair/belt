@@ -1,0 +1,1 @@
+export const UNIX_TIMESTAMP_SAMPLE = '1700000000';
