@@ -72,6 +72,14 @@ describe('tool registry', () => {
     expect(relatedIds('jwt-decoder')).toContain('base64');
   });
 
+  it('relates the url helper and the connection string builder', () => {
+    const relatedIds = (id: Parameters<typeof getRelatedTools>[0]) =>
+      getRelatedTools(id).map((tool) => tool.id);
+
+    expect(relatedIds('url')).toContain('connection-string');
+    expect(relatedIds('connection-string')).toContain('url');
+  });
+
   it('lists the curated external links', () => {
     expect(externalLinks.map((link) => link.href)).toEqual([
       'https://transform.tools',

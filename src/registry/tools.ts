@@ -130,6 +130,7 @@ export const tools: readonly ToolDefinition[] = [
       'Build database connection URIs with suggested parameters and safe percent-encoding.',
     groupId: 'helpers',
     href: '/helpers/connection-string',
+    relatedToolIds: ['url'],
   },
   {
     id: 'wsdl-inspector',
@@ -156,6 +157,15 @@ export const tools: readonly ToolDefinition[] = [
       'Edit a spreadsheet, choose whether the first row is a header, then import or export CSV with the separator you pick.',
     groupId: 'helpers',
     href: '/helpers/csv',
+  },
+  {
+    id: 'url',
+    name: 'URL',
+    description:
+      'Encode or decode a URL and edit its query string, including array parameters.',
+    groupId: 'helpers',
+    href: '/helpers/url',
+    relatedToolIds: ['connection-string'],
   },
 ];
 

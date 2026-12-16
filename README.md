@@ -28,6 +28,7 @@ registra apenas a página e o tipo de ação.
 | Helpers         | WSDL Inspector            | `/helpers/wsdl-inspector`              |
 | Helpers         | JWT Decoder               | `/helpers/jwt-decoder`                 |
 | Helpers         | CSV Editor                | `/helpers/csv`                         |
+| Helpers         | URL                       | `/helpers/url`                         |
 
 O header também tem links para [transform.tools](https://transform.tools),
 [webhook.cool](https://webhook.cool) e
