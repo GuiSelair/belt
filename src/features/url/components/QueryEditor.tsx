@@ -19,11 +19,12 @@ const styleOptions: readonly SelectOption<QueryArrayStyle>[] = [
 
 interface QueryEditorProps {
   params: QueryParam[];
+  style: QueryArrayStyle;
+  onStyleChange(style: QueryArrayStyle): void;
   onAdd(): void;
   onAddValue(id: string): void;
   onKeyChange(id: string, key: string): void;
   onValueChange(id: string, index: number, value: string): void;
-  onStyleChange(id: string, style: QueryArrayStyle): void;
   onRemove(id: string): void;
 }
 
@@ -32,7 +33,6 @@ interface QueryParamRowProps {
   onAddValue: QueryEditorProps['onAddValue'];
   onKeyChange: QueryEditorProps['onKeyChange'];
   onValueChange: QueryEditorProps['onValueChange'];
-  onStyleChange: QueryEditorProps['onStyleChange'];
   onRemove: QueryEditorProps['onRemove'];
 }
 
@@ -46,17 +46,12 @@ const QueryParamRow = memo(function QueryParamRow({
   onAddValue,
   onKeyChange,
   onValueChange,
-  onStyleChange,
   onRemove,
 }: QueryParamRowProps) {
   const name = param.key || 'new parameter';
 
   function handleKeyChange(key: string) {
     onKeyChange(param.id, key);
-  }
-
-  function handleStyleChange(style: QueryArrayStyle) {
-    onStyleChange(param.id, style);
   }
 
   function handleRemove() {
@@ -69,19 +64,12 @@ const QueryParamRow = memo(function QueryParamRow({
 
   return (
     <Stack gap="3">
-      <HStack align="flex-start" gap="3" wrap="wrap">
+      <HStack align="flex-start" gap="3">
         <TextField
           label="Key"
           value={param.key}
           onChange={handleKeyChange}
           flex="1"
-        />
-        <SelectField
-          label={`Style of ${name}`}
-          value={param.style}
-          options={styleOptions}
-          onChange={handleStyleChange}
-          width="56"
         />
         <IconButton
           aria-label={`Remove ${name}`}
@@ -145,15 +133,23 @@ function ValueField({
 
 export function QueryEditor({
   params,
+  style,
+  onStyleChange,
   onAdd,
   onAddValue,
   onKeyChange,
   onValueChange,
-  onStyleChange,
   onRemove,
 }: QueryEditorProps) {
   return (
     <Stack gap="4">
+      <SelectField
+        label="Array style"
+        value={style}
+        options={styleOptions}
+        onChange={onStyleChange}
+        width="full"
+      />
       {params.map((param) => (
         <QueryParamRow
           key={param.id}
@@ -161,7 +157,6 @@ export function QueryEditor({
           onAddValue={onAddValue}
           onKeyChange={onKeyChange}
           onValueChange={onValueChange}
-          onStyleChange={onStyleChange}
           onRemove={onRemove}
         />
       ))}

@@ -2,6 +2,7 @@
 
 import { HStack, Stack } from '@chakra-ui/react';
 
+import { FormSection } from '@/components/form/FormSection';
 import { SelectField } from '@/components/form/SelectField';
 import { SwitchField } from '@/components/form/SwitchField';
 import { TextField } from '@/components/form/TextField';
@@ -9,7 +10,6 @@ import { StatusMessage } from '@/components/tool/StatusMessage';
 import { ToolPanels } from '@/components/tool/ToolPanels';
 
 import { EncodingWarning } from './components/EncodingWarning';
-import { FormSection } from './components/FormSection';
 import { HostList } from './components/HostList';
 import { ParamsEditor } from './components/ParamsEditor';
 import { UriPreview } from './components/UriPreview';

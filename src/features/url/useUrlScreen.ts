@@ -22,14 +22,14 @@ function createId() {
 }
 
 function createParam(): QueryParam {
-  return { id: createId(), key: '', values: [''], style: 'repeat' };
+  return { id: createId(), key: '', values: [''] };
 }
 
 export function useUrlScreen() {
   const [text, setText] = useState(URL_SAMPLE);
   const [params, setParams] = useState(() => parseQuery(URL_SAMPLE));
+  const [style, setStyle] = useState<QueryArrayStyle>('repeat');
   const [queryError, setQueryError] = useState<string | null>(null);
-  const [referencesOpen, setReferencesOpen] = useState(false);
   const [request, setRequest] = useState<ConvertUrlRequest | null>(null);
   const [seenRequest, setSeenRequest] = useState<ConvertUrlRequest | null>(
     null,
@@ -48,13 +48,13 @@ export function useUrlScreen() {
 
   const replaceParams = useCallback(
     (next: QueryParam[]) => {
-      const applied = applyQuery(text, next);
+      const applied = applyQuery(text, next, style);
       setParams(next);
       setText(applied.text);
       setQueryError(applied.ok ? null : applied.error.message);
       setRequest(null);
     },
-    [text],
+    [text, style],
   );
 
   const handleTextChange = useCallback((next: string) => {
@@ -78,10 +78,6 @@ export function useUrlScreen() {
     setParams([]);
     setQueryError(null);
     setRequest(null);
-  }, []);
-
-  const handleToggleReferences = useCallback(() => {
-    setReferencesOpen((open) => !open);
   }, []);
 
   const handleAddParam = useCallback(() => {
@@ -122,12 +118,14 @@ export function useUrlScreen() {
   );
 
   const handleStyleChange = useCallback(
-    (id: string, style: QueryArrayStyle) => {
-      replaceParams(
-        params.map((entry) => (entry.id === id ? { ...entry, style } : entry)),
-      );
+    (nextStyle: QueryArrayStyle) => {
+      const applied = applyQuery(text, params, nextStyle);
+      setStyle(nextStyle);
+      setText(applied.text);
+      setQueryError(applied.ok ? null : applied.error.message);
+      setRequest(null);
     },
-    [params, replaceParams],
+    [params, text],
   );
 
   const handleAddValue = useCallback(
@@ -150,10 +148,10 @@ export function useUrlScreen() {
   return {
     text,
     params,
+    style,
     queryError,
     convertError,
     taskError,
-    referencesOpen,
     canRun: text.trim() !== '',
     isEncoding: isPending && request?.direction === 'encode',
     isDecoding: isPending && request?.direction === 'decode',
@@ -161,7 +159,6 @@ export function useUrlScreen() {
     handleEncode,
     handleDecode,
     handleClear,
-    handleToggleReferences,
     handleAddParam,
     handleRemoveParam,
     handleKeyChange,

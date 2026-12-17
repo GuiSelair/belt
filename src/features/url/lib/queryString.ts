@@ -4,7 +4,6 @@ export interface QueryParam {
   id: string;
   key: string;
   values: string[];
-  style: QueryArrayStyle;
 }
 
 export interface QueryPlacementError {
@@ -52,7 +51,6 @@ function groupSearchParams(search: URLSearchParams): QueryParam[] {
       id: `query-${order.length}`,
       key,
       values: [value],
-      style: 'repeat',
     };
     byKey.set(key, entry);
     order.push(entry);
@@ -85,16 +83,16 @@ function serializeJoined(key: string, values: string[], separator: string) {
   return `${encodedKey}=${encodedValue}`;
 }
 
-function serializeParam(param: QueryParam) {
+function serializeParam(param: QueryParam, style: QueryArrayStyle) {
   const values = valuesOf(param);
-  if (param.style === 'repeat') return serializeRepeat(param.key, values);
-  return serializeJoined(param.key, values, JOINED_SEPARATOR[param.style]);
+  if (style === 'repeat') return serializeRepeat(param.key, values);
+  return serializeJoined(param.key, values, JOINED_SEPARATOR[style]);
 }
 
-function serializeQuery(params: readonly QueryParam[]) {
+function serializeQuery(params: readonly QueryParam[], style: QueryArrayStyle) {
   return params
     .filter((param) => param.key !== '')
-    .map((param) => serializeParam(param))
+    .map((param) => serializeParam(param, style))
     .join('&');
 }
 
@@ -112,8 +110,9 @@ function replaceQuery(text: string, query: string) {
 export function applyQuery(
   text: string,
   params: readonly QueryParam[],
+  style: QueryArrayStyle = 'repeat',
 ): ApplyQueryResult {
-  const query = serializeQuery(params);
+  const query = serializeQuery(params, style);
   if (toUrl(text)) return { ok: true, text: replaceQuery(text, query) };
   if (!text.includes('?')) {
     return { ok: true, text: query === '' ? text : `${text}?${query}` };

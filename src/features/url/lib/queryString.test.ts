@@ -1,39 +1,26 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  applyQuery,
-  parseQuery,
-  type QueryArrayStyle,
-  type QueryParam,
-} from './queryString';
+import { applyQuery, parseQuery, type QueryParam } from './queryString';
 
 const sample = 'https://example.com/search?q=belt&tag=json&tag=xml';
 
-function param(
-  key: string,
-  values: string[],
-  style: QueryArrayStyle = 'repeat',
-): QueryParam {
-  return { id: key, key, values, style };
+function param(key: string, values: string[]): QueryParam {
+  return { id: key, key, values };
 }
 
 function rows(text: string) {
-  return parseQuery(text).map(({ key, values, style }) => ({
-    key,
-    values,
-    style,
-  }));
+  return parseQuery(text).map(({ key, values }) => ({ key, values }));
 }
 
 describe('parseQuery', () => {
   it('groups repeated keys into one array row', () => {
     expect(rows(sample)).toEqual([
-      { key: 'q', values: ['belt'], style: 'repeat' },
-      { key: 'tag', values: ['json', 'xml'], style: 'repeat' },
+      { key: 'q', values: ['belt'] },
+      { key: 'tag', values: ['json', 'xml'] },
     ]);
     expect(rows('https://example.com/search?tag=json&q=belt&tag=xml')).toEqual([
-      { key: 'tag', values: ['json', 'xml'], style: 'repeat' },
-      { key: 'q', values: ['belt'], style: 'repeat' },
+      { key: 'tag', values: ['json', 'xml'] },
+      { key: 'q', values: ['belt'] },
     ]);
 
     const ids = parseQuery(sample).map((entry) => entry.id);
@@ -43,16 +30,16 @@ describe('parseQuery', () => {
 
   it('keeps comma-separated text as one value', () => {
     expect(rows('https://example.com/search?tag=json,xml')).toEqual([
-      { key: 'tag', values: ['json,xml'], style: 'repeat' },
+      { key: 'tag', values: ['json,xml'] },
     ]);
   });
 
   it('reads a path or a query against the local base', () => {
     expect(rows('/search?tag=json')).toEqual([
-      { key: 'tag', values: ['json'], style: 'repeat' },
+      { key: 'tag', values: ['json'] },
     ]);
     expect(rows('?tag=json&tag=xml')).toEqual([
-      { key: 'tag', values: ['json', 'xml'], style: 'repeat' },
+      { key: 'tag', values: ['json', 'xml'] },
     ]);
   });
 
@@ -66,28 +53,38 @@ describe('applyQuery', () => {
   it('serializes each array style, including space encoding', () => {
     const base = 'https://example.com/search';
 
-    expect(applyQuery(base, [param('tag', ['json', 'xml'], 'repeat')])).toEqual(
+    expect(applyQuery(base, [param('tag', ['json', 'xml'])], 'repeat')).toEqual(
       { ok: true, text: `${base}?tag=json&tag=xml` },
     );
-    expect(applyQuery(base, [param('q', ['hello world'], 'repeat')])).toEqual({
+    expect(applyQuery(base, [param('q', ['hello world'])], 'repeat')).toEqual({
       ok: true,
       text: `${base}?q=hello+world`,
     });
-    expect(applyQuery(base, [param('tag', ['json', 'xml'], 'comma')])).toEqual({
+    expect(applyQuery(base, [param('tag', ['json', 'xml'])], 'comma')).toEqual({
       ok: true,
       text: `${base}?tag=json,xml`,
     });
-    expect(applyQuery(base, [param('tag', ['json', 'xml'], 'space')])).toEqual({
+    expect(applyQuery(base, [param('tag', ['json', 'xml'])], 'space')).toEqual({
       ok: true,
       text: `${base}?tag=json%20xml`,
     });
-    expect(applyQuery(base, [param('q', ['hello world'], 'space')])).toEqual({
+    expect(applyQuery(base, [param('q', ['hello world'])], 'space')).toEqual({
       ok: true,
       text: `${base}?q=hello%20world`,
     });
-    expect(applyQuery(base, [param('tag', ['json', 'xml'], 'pipe')])).toEqual({
+    expect(applyQuery(base, [param('tag', ['json', 'xml'])], 'pipe')).toEqual({
       ok: true,
       text: `${base}?tag=json|xml`,
+    });
+    expect(
+      applyQuery(
+        base,
+        [param('tag', ['json', 'xml']), param('kind', ['a', 'b'])],
+        'comma',
+      ),
+    ).toEqual({
+      ok: true,
+      text: `${base}?tag=json,xml&kind=a,b`,
     });
   });
 
@@ -95,19 +92,19 @@ describe('applyQuery', () => {
     const base = 'https://example.com/search';
     const values = ['json', 'xml', 'yaml'];
 
-    expect(applyQuery(base, [param('tag', values, 'repeat')])).toEqual({
+    expect(applyQuery(base, [param('tag', values)], 'repeat')).toEqual({
       ok: true,
       text: `${base}?tag=json&tag=xml&tag=yaml`,
     });
-    expect(applyQuery(base, [param('tag', values, 'comma')])).toEqual({
+    expect(applyQuery(base, [param('tag', values)], 'comma')).toEqual({
       ok: true,
       text: `${base}?tag=json,xml,yaml`,
     });
-    expect(applyQuery(base, [param('tag', values, 'space')])).toEqual({
+    expect(applyQuery(base, [param('tag', values)], 'space')).toEqual({
       ok: true,
       text: `${base}?tag=json%20xml%20yaml`,
     });
-    expect(applyQuery(base, [param('tag', values, 'pipe')])).toEqual({
+    expect(applyQuery(base, [param('tag', values)], 'pipe')).toEqual({
       ok: true,
       text: `${base}?tag=json|xml|yaml`,
     });
