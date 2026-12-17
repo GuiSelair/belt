@@ -69,7 +69,8 @@ describe('tool registry', () => {
       getRelatedTools(id).map((tool) => tool.id);
 
     expect(relatedIds('base64')).toContain('jwt-decoder');
-    expect(relatedIds('jwt-decoder')).toContain('base64');
+    expect(relatedIds('jwt-decoder')).toEqual(['base64', 'unix-timestamp']);
+    expect(relatedIds('unix-timestamp')).toEqual(['jwt-decoder']);
   });
 
   it('lists the curated external links', () => {
