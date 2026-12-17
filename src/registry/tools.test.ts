@@ -77,6 +77,7 @@ describe('tool registry', () => {
       'https://transform.tools',
       'https://webhook.cool/',
       'https://www.4devs.com.br/',
+      'https://regex101.com/',
     ]);
   });
 });

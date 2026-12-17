@@ -30,8 +30,9 @@ registra apenas a página e o tipo de ação.
 | Helpers         | CSV Editor                | `/helpers/csv`                         |
 
 O header também tem links para [transform.tools](https://transform.tools),
-[webhook.cool](https://webhook.cool) e
-[4devs.com.br](https://www.4devs.com.br/). Cada ferramenta faz uma única coisa e
+[webhook.cool](https://webhook.cool),
+[4devs.com.br](https://www.4devs.com.br/) e
+[regex101.com](https://regex101.com/). Cada ferramenta faz uma única coisa e
 aponta para as ferramentas relacionadas (por exemplo, JSON Validation aponta
 para JSON Beautify).
 
