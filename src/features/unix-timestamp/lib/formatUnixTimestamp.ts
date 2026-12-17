@@ -25,6 +25,7 @@ export interface FormatUnixTimestampSuccess {
 export type FormatUnixTimestampResult =
   FormatUnixTimestampSuccess | { ok: false; error: UnixTimestampFormatError };
 
+// Matches an optional sign and a decimal number, including a leading dot.
 const NUMERIC_TIMESTAMP = /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
 const MILLISECOND_THRESHOLD = '1000000000000';
 
@@ -37,8 +38,10 @@ function failure(message: string): FormatUnixTimestampResult {
 }
 
 function absoluteIntegerDigits(text: string) {
+  // Removes a leading plus or minus.
   const unsigned = text.replace(/^[+-]/, '');
   const integerDigits = unsigned.split('.')[0] ?? '';
+  // Removes leading zeros from the integer digits.
   const normalized = integerDigits.replace(/^0+/, '');
   return normalized === '' ? '0' : normalized;
 }
