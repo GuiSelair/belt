@@ -12,19 +12,47 @@ vi.mock('next/navigation', async (importOriginal) => ({
 
 import { DesktopNav } from './DesktopNav';
 
+const usefulLinks = [
+  {
+    name: 'transform.tools',
+    href: 'https://transform.tools',
+  },
+  {
+    name: 'webhook.cool',
+    href: 'https://webhook.cool/',
+  },
+  {
+    name: '4devs.com.br',
+    href: 'https://www.4devs.com.br/',
+  },
+  {
+    name: 'regex101.com',
+    href: 'https://regex101.com/',
+  },
+] as const;
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 describe('Links navigation', () => {
-  it('lists regex101 in the useful links', async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<DesktopNav sections={navSections} />);
+  it.each(usefulLinks)(
+    'lists $name in the useful links',
+    async (usefulLink) => {
+      const user = userEvent.setup();
+      renderWithProviders(<DesktopNav sections={navSections} />);
 
-    await user.click(screen.getByRole('button', { name: 'Links' }));
+      await user.click(screen.getByRole('button', { name: 'Links' }));
 
-    const link = screen.getByRole('link', {
-      name: /regex101\.com.*opens in a new tab/,
-    });
+      const link = screen.getByRole('link', {
+        name: new RegExp(
+          `${escapeRegExp(usefulLink.name)}.*opens in a new tab`,
+        ),
+      });
 
-    expect(link).toHaveAttribute('href', 'https://regex101.com/');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
-  });
+      expect(link).toHaveAttribute('href', usefulLink.href);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    },
+  );
 });
