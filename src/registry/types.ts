@@ -26,7 +26,8 @@ export type ToolId =
   | 'wsdl-inspector'
   | 'jwt-decoder'
   | 'unix-timestamp'
-  | 'csv-editor';
+  | 'csv-editor'
+  | 'url';
 
 export interface ToolGroup {
   id: ToolGroupId;

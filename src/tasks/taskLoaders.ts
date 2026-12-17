@@ -38,6 +38,10 @@ import type {
   FormatUnixTimestampRequest,
   FormatUnixTimestampResult,
 } from '@/features/unix-timestamp/lib/formatUnixTimestamp';
+import type {
+  ConvertUrlRequest,
+  ConvertUrlResult,
+} from '@/features/url/lib/convertUrl';
 import type { InspectWsdlResult } from '@/features/wsdl/lib/inspectWsdl';
 import type {
   BeautifyXmlDocumentResult,
@@ -76,6 +80,7 @@ export interface TaskMap {
     FormatUnixTimestampRequest,
     FormatUnixTimestampResult
   >;
+  convertUrl: Task<ConvertUrlRequest, ConvertUrlResult>;
   parseCsv: Task<ParseCsvRequest, ParseCsvResult>;
   serializeCsv: Task<SerializeCsvRequest, SerializeCsvResult>;
 }
@@ -130,6 +135,8 @@ export const taskLoaders: {
     import('@/features/unix-timestamp/lib/formatUnixTimestamp').then(
       (m) => m.formatUnixTimestamp,
     ),
+  convertUrl: () =>
+    import('@/features/url/lib/convertUrl').then((m) => m.convertUrl),
   parseCsv: () =>
     import('@/features/csv/lib/csvDocument').then((m) => m.parseCsv),
   serializeCsv: () =>

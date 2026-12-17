@@ -29,6 +29,7 @@ registra apenas a página e o tipo de ação.
 | Helpers         | JWT Decoder               | `/helpers/jwt-decoder`                 |
 | Helpers         | UNIX Timestamp            | `/helpers/unix-timestamp`              |
 | Helpers         | CSV Editor                | `/helpers/csv`                         |
+| Helpers         | URL                       | `/helpers/url`                         |
 
 O header também tem links para [transform.tools](https://transform.tools),
 [webhook.cool](https://webhook.cool),
