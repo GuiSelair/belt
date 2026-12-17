@@ -27,12 +27,14 @@ registra apenas a página e o tipo de ação.
 | Helpers         | Connection String Builder | `/helpers/connection-string`           |
 | Helpers         | WSDL Inspector            | `/helpers/wsdl-inspector`              |
 | Helpers         | JWT Decoder               | `/helpers/jwt-decoder`                 |
+| Helpers         | UNIX Timestamp            | `/helpers/unix-timestamp`              |
 | Helpers         | CSV Editor                | `/helpers/csv`                         |
 | Helpers         | URL                       | `/helpers/url`                         |
 
 O header também tem links para [transform.tools](https://transform.tools),
-[webhook.cool](https://webhook.cool) e
-[4devs.com.br](https://www.4devs.com.br/). Cada ferramenta faz uma única coisa e
+[webhook.cool](https://webhook.cool),
+[4devs.com.br](https://www.4devs.com.br/) e
+[regex101.com](https://regex101.com/). Cada ferramenta faz uma única coisa e
 aponta para as ferramentas relacionadas (por exemplo, JSON Validation aponta
 para JSON Beautify).
 

@@ -25,6 +25,7 @@ export type ToolId =
   | 'connection-string'
   | 'wsdl-inspector'
   | 'jwt-decoder'
+  | 'unix-timestamp'
   | 'csv-editor'
   | 'url';
 

@@ -69,7 +69,8 @@ describe('tool registry', () => {
       getRelatedTools(id).map((tool) => tool.id);
 
     expect(relatedIds('base64')).toContain('jwt-decoder');
-    expect(relatedIds('jwt-decoder')).toContain('base64');
+    expect(relatedIds('jwt-decoder')).toEqual(['base64', 'unix-timestamp']);
+    expect(relatedIds('unix-timestamp')).toEqual(['jwt-decoder']);
   });
 
   it('relates the url helper and the connection string builder', () => {
@@ -85,6 +86,7 @@ describe('tool registry', () => {
       'https://transform.tools',
       'https://webhook.cool/',
       'https://www.4devs.com.br/',
+      'https://regex101.com/',
     ]);
   });
 });

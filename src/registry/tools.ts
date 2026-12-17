@@ -148,7 +148,16 @@ export const tools: readonly ToolDefinition[] = [
       'Read the header and claims of a JWT, with readable dates and expiry status.',
     groupId: 'helpers',
     href: '/helpers/jwt-decoder',
-    relatedToolIds: ['base64'],
+    relatedToolIds: ['base64', 'unix-timestamp'],
+  },
+  {
+    id: 'unix-timestamp',
+    name: 'UNIX Timestamp',
+    description:
+      'Turn a UNIX timestamp into the UTC and local date and time it represents.',
+    groupId: 'helpers',
+    href: '/helpers/unix-timestamp',
+    relatedToolIds: ['jwt-decoder'],
   },
   {
     id: 'csv-editor',
