@@ -3,13 +3,7 @@
   "tagFormat": "${version}",
   "plugins": [
     [
-      "@semantic-release/commit-analyzer",
-      {
-        "preset": "conventionalcommits"
-      }
-    ],
-    [
-      "@semantic-release/release-notes-generator",
+      "./release/semantic-release-plugin.mjs",
       {
         "preset": "conventionalcommits"
       }
